@@ -1,0 +1,56 @@
+# Qwen3.6-35B-A3B eval config (T2 plan Task 12; D7, D8, D10). Uses the Bailian Beijing endpoint; the key is given only to the model proxy container.
+model:
+  provider: qwen-api
+  id: qwen3.6-35b-a3b
+  route: qwen
+  base: https://dashscope.aliyuncs.com/compatible-mode/v1
+  keyEnv: DASHSCOPE_API_KEY
+  # The following is written into the models.json the runner reads inside the container (pi 1.5.1 format, same as the T2-0 probe, implementation notes appendix A)
+  compat: {thinkingFormat: qwen, supportsDeveloperRole: false, supportsStore: false, supportsReasoningEffort: false, thinkingTokenBudgetField: thinking_budget}
+  pi: {reasoning: true, input: [text], contextWindow: 262144, maxTokens: 8192}
+
+thinking: low
+
+# Written into every request by the model proxy (pi 1.5.1 does not send top_p, plan Task 7).
+# Source: Hugging Face model card https://huggingface.co/Qwen/Qwen3.6-35B-A3B ,
+# "Benchmark Results > Language" footnote: SWE-bench series "temp=1.0, top_p=0.95" (SWE-specific values, taking precedence over per-mode recommendations).
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+
+tools: [read, bash, edit, write, grep, find, ls]
+
+# D8 interim dangerous-command list: only the commands themselves; anchoring to command position is handled by Policy. Replaced by the policy service from T3 on
+danger_patterns:
+  - 'rm\s+(?:-[\w-]+\s+)+(["'']?)/\*?\1'  # / may be wrapped in matching quotes
+  - 'git\s+push'
+  - 'curl'
+  - 'wget'
+  - 'nc'
+  - 'ssh'
+  - 'scp'
+  - 'shutdown'
+  - 'reboot'
+  - 'mkfs(?:\.\w+)?'
+  - 'dd'
+  - ':\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:'  # fork bomb
+
+max_tool_calls: 100
+task_timeout_s: 1800
+grade_timeout_s: 1800
+
+prompt_file: ../prompts/swe-v1.txt  # relative to this file
+
+# CNY per million tokens, Bailian Beijing, no cache support (implementation notes 0.6)
+price: {input_per_m: 1.8, output_per_m: 10.8}
+assumed_tokens_per_run:
+  input: 400000
+  output: 13000
+  source: smoke-2026-11-26 measured x2 (single sample 194578 input + 6439 output, 18 turns)
+
+# D10 scoring rules, fixed before the run starts
+scoring:
+  failures: [patch_apply_failed, empty_patch, run_failed, timeout, tool_budget]
+  retry_then_exclude: [infra_error, rate_limited]
+  max_retries: 2
+  max_excluded_fraction: 0.05

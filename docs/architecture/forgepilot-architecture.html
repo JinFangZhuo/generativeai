@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ForgePilot Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: five top-down layer bands + cross-cutting side panels on the right, like an engineering blueprint; one hue per layer, with the sidebar using a warm color to indicate "gatekeeping" */
+:root{
+  --bg:#f5f6f9; --paper:#ffffff; --ink:#18202f; --muted:#5d6678; --line:#d9dde6;
+  --l1:#3b5bdb; --l1-bg:#eef2ff; --l1-bd:#c7d2fe;
+  --l2:#2b8a3e; --l2-bg:#ebf7ee; --l2-bd:#b8e0c2;
+  --l3:#7048e8; --l3-bg:#f3f0ff; --l3-bd:#d0c4fb;
+  --l4:#1971c2; --l4-bg:#e9f3fc; --l4-bd:#b4d4f1;
+  --l5:#495366; --l5-bg:#eff1f5; --l5-bd:#cfd4de;
+  --gate:#c2410c; --gate-bg:#fff4ec; --gate-bd:#fbcfae;
+  --mem:#0c8599; --mem-bg:#e8f7f9; --mem-bd:#ace0e8;
+  --chip:#ffffff;
+  --font-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --paper:#161d28; --ink:#e7ebf2; --muted:#9aa4b5; --line:#2a3445;
+  --l1:#8ea5ff; --l1-bg:#1a2140; --l1-bd:#30407a;
+  --l2:#6fd08a; --l2-bg:#132a1c; --l2-bd:#25533a;
+  --l3:#b39bff; --l3-bg:#211a3d; --l3-bd:#42357a;
+  --l4:#6cb3f0; --l4-bg:#11243a; --l4-bd:#234a72;
+  --l5:#aeb7c7; --l5-bg:#1b2230; --l5-bd:#344055;
+  --gate:#ff9b62; --gate-bg:#2e1c12; --gate-bd:#6b3a1d;
+  --mem:#5fd0e0; --mem-bg:#0f2a2f; --mem-bd:#1f5660;
+  --chip:#1c2433; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --paper:#161d28; --ink:#e7ebf2; --muted:#9aa4b5; --line:#2a3445;
+  --l1:#8ea5ff; --l1-bg:#1a2140; --l1-bd:#30407a;
+  --l2:#6fd08a; --l2-bg:#132a1c; --l2-bd:#25533a;
+  --l3:#b39bff; --l3-bg:#211a3d; --l3-bd:#42357a;
+  --l4:#6cb3f0; --l4-bg:#11243a; --l4-bd:#234a72;
+  --l5:#aeb7c7; --l5-bg:#1b2230; --l5-bd:#344055;
+  --gate:#ff9b62; --gate-bg:#2e1c12; --gate-bd:#6b3a1d;
+  --mem:#5fd0e0; --mem-bg:#0f2a2f; --mem-bd:#1f5660;
+  --chip:#1c2433; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+.sheet{max-width:1240px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px clamp(16px,3vw,36px) 24px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
+h1{margin:0;font-size:clamp(24px,3.2vw,34px);font-weight:900;letter-spacing:.01em;text-wrap:balance}
+h1 .dot{color:var(--muted);font-weight:400;margin:0 .3em}
+.sub{color:var(--muted);font-size:13px;font-family:var(--font-mono)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.main{display:flex;flex-direction:column;gap:0;min-width:0}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.layer{position:relative;border:1.5px solid var(--bd);background:var(--bgc);border-radius:12px;padding:14px 16px 16px 16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px}
+.layer .no{grid-row:1 / span 3;width:34px;height:34px;border-radius:50%;border:2px solid var(--fg);color:var(--fg);display:grid;place-items:center;font-weight:700;font-family:var(--font-mono);background:var(--paper)}
+.layer h2{margin:4px 0 0;font-size:17px;font-weight:700;color:var(--fg);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.layer h2 small{font-size:12px;font-weight:500;color:var(--muted);font-family:var(--font-mono)}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.card{flex:1 1 150px;min-width:0;background:var(--chip);border:1px solid var(--bd);border-radius:9px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.card svg{flex:none;width:22px;height:22px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.card b{display:block;font-size:14px;font-weight:700}
+.card span{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.card.dim{border-style:dashed}
+.note{margin-top:10px;font-size:12px;color:var(--muted)}
+.note code,.mono{font-family:var(--font-mono);font-size:11.5px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flow .arrow{color:var(--fg);font-weight:700}
+
+.l1{--fg:var(--l1);--bgc:var(--l1-bg);--bd:var(--l1-bd)}
+.l2{--fg:var(--l2);--bgc:var(--l2-bg);--bd:var(--l2-bd)}
+.l3{--fg:var(--l3);--bgc:var(--l3-bg);--bd:var(--l3-bd)}
+.l4{--fg:var(--l4);--bgc:var(--l4-bg);--bd:var(--l4-bd)}
+.l5{--fg:var(--l5);--bgc:var(--l5-bg);--bd:var(--l5-bd)}
+.gate{--fg:var(--gate);--bgc:var(--gate-bg);--bd:var(--gate-bd)}
+.mem{--fg:var(--mem);--bgc:var(--mem-bg);--bd:var(--mem-bd)}
+
+.conn{display:flex;justify-content:center;gap:28px;padding:6px 0;font-size:12px;color:var(--muted)}
+.conn span{display:flex;align-items:center;gap:6px}
+.conn i{display:block;width:1.5px;height:18px;background:var(--line)}
+.conn .up::before,.conn .down::after{font-style:normal;font-weight:700;color:var(--ink)}
+.conn .down::after{content:"↓"}
+.conn .up::before{content:"↑"}
+
+.exec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:12px;margin-top:10px}
+.sandbox{border:1.5px dashed var(--bd);border-radius:10px;padding:10px;background:color-mix(in srgb,var(--chip) 55%,transparent)}
+.sandbox .tag{font-size:11.5px;font-family:var(--font-mono);color:var(--fg);margin-bottom:8px;display:block}
+.sandbox .cards{margin-top:0}
+.mcp{border:1.5px solid var(--bd);border-radius:10px;background:var(--chip);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.mcp .tag{font-size:11.5px;font-family:var(--font-mono);color:var(--fg)}
+.mcp b{font-size:14px}
+.mcp ul{margin:0;padding-left:16px;font-size:12px;color:var(--muted)}
+
+.panel{border:1.5px solid var(--bd);background:var(--bgc);border-radius:12px;padding:12px 14px}
+.panel h3{margin:0 0 2px;font-size:15px;color:var(--fg);display:flex;gap:8px;align-items:center}
+.panel h3 svg{width:20px;height:20px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.panel ul{margin:6px 0 0;padding-left:16px;font-size:12.5px;color:var(--ink)}
+.panel li{margin:2px 0}
+.panel li em{font-style:normal;color:var(--muted)}
+.link{display:inline-block;margin-top:8px;font-size:11.5px;font-family:var(--font-mono);color:var(--fg);border:1px dashed var(--bd);border-radius:999px;padding:1px 9px;background:var(--chip)}
+
+.layers3{margin-top:18px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.layers3 div{padding:12px 16px;border-right:1px solid var(--line)}
+.layers3 div:last-child{border-right:0}
+.layers3 b{display:block;font-size:14px}
+.layers3 span{font-size:12.5px;color:var(--muted)}
+.layers3 .k1 b{color:var(--gate)} .layers3 .k2 b{color:var(--l3)} .layers3 .k3 b{color:var(--mem)}
+
+.base{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.base div{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
+.base b{font-size:13.5px}
+.base span{display:block;font-size:12px;color:var(--muted)}
+
+footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.motto{font-size:clamp(15px,1.8vw,19px);font-weight:900;letter-spacing:.04em;text-wrap:balance}
+.stamp{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-family:var(--font-mono)}
+
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+@media (max-width:640px){.exec{grid-template-columns:minmax(0,1fr)}.layers3,.base{grid-template-columns:minmax(0,1fr)}.layers3 div{border-right:0;border-bottom:1px solid var(--line)}.layers3 div:last-child{border-bottom:0}.layer{grid-template-columns:minmax(0,1fr)}.layer .no{grid-row:auto}.conn{gap:14px}}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header>
+    <h1>ForgePilot<span class="dot">·</span>Modular AI Engineering Platform</h1>
+    <div class="sub">Built for on-premises enterprise deployment · code and data never leave the deploying organization</div>
+  </header>
+
+  <div class="grid">
+    <div class="main">
+
+      <section class="layer l1" aria-label="Layer 1 Workbench">
+        <div class="no">1</div>
+        <h2>Workbench <small>React + TypeScript</small></h2>
+        <div class="cards">
+          <div class="card"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><div><b>Chat mode</b><span>Code Q&amp;A · cross-repo read-only call chains</span></div></div>
+          <div class="card"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="m9 13 2 2 4-4"/></svg><div><b>Task mode</b><span>Ticket → fix / feature → reviewable PR</span></div></div>
+          <div class="card"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="m15 9 2 2 4-4"/></svg><div><b>Review mode</b><span>PR → visual change explanation</span></div></div>
+          <div class="card"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12h6"/></svg><div><b>Memory &amp; approvals</b><span>Confirm, trial, batch approval lists</span></div></div>
+        </div>
+      </section>
+
+      <div class="conn"><span class="down">Session API + SSE</span><span class="up">Streaming events · replay after disconnect</span></div>
+
+      <section class="layer l2" aria-label="Layer 2 Unified access and authentication">
+        <div class="no">2</div>
+        <h2>Unified access · Authentication</h2>
+        <div class="cards">
+          <div class="card"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Unified account login</b><span>OIDC · Keycloak simulating the identity center</span></div></div>
+          <div class="card"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M15 8l2 2"/></svg><div><b>API key</b><span>For programs · bound to an employee or service account</span></div></div>
+          <div class="card"><svg viewBox="0 0 24 24"><path d="M4 6h6v4H4zM14 6h6v4h-6zM9 16h6v4H9z"/><path d="M7 10v3h10v-3M12 13v3"/></svg><div><b>Authorization chain</b><span>Employee → team → project → repository and operations</span></div></div>
+        </div>
+      </section>
+
+      <div class="conn"><span class="down">Authenticated requests</span></div>
+
+      <section class="layer l3" aria-label="Layer 3 Orchestration layer">
+        <div class="no">3</div>
+        <h2>Orchestration layer <small>Task understanding and routing · TypeScript</small></h2>
+        <div class="cards flow">
+          <div class="card"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg><div><b>Ticket understanding</b><span>Local small model · extracted fields cite source text · classification suggestion</span></div></div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="card"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 16 2 2 4-4"/></svg><div><b>Validation and context assembly</b><span>Ask follow-ups when information is missing · recall memory · session history</span></div></div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="card"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6c5 0 4 6 8 6M8 18c5 0 4-6 8-6"/></svg><div><b>Rule-based routing</b><span>Project config · choose only within permitted scope</span></div></div>
+        </div>
+        <div class="note">Task state machine: resumable waits (supply information / confirm fix / confirm plan / approval) · start with least privilege, escalation requires confirmation · classification cannot replace permission checks</div>
+      </section>
+
+      <div class="conn"><span class="down">Selection and assembly</span><i aria-hidden="true"></i><span class="up">Status and results</span></div>
+
+      <section class="layer l4" aria-label="Layer 4 Execution layer">
+        <div class="no">4</div>
+        <h2>Execution layer <small>Unified engine interface · replaceable implementations</small></h2>
+        <div class="exec">
+          <div class="sandbox">
+            <span class="tag">Per-session sandbox container</span>
+            <div class="cards">
+              <div class="card"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 18v2M15 18v2"/></svg><div><b>pi · default engine</b><span>agent loop · built-in tools · context compaction · skill loading · MCP client</span></div></div>
+              <div class="card"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v4M14 4h4a2 2 0 0 1 2 2v4M10 20H6a2 2 0 0 1-2-2v-4M14 20h4a2 2 0 0 0 2-2v-4"/><path d="M9 12h6"/></svg><div><b>Project extensions</b><span>Ask policy before tool execution · memory_propose / expand · sub-agents</span></div></div>
+              <div class="card dim"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11"/></svg><div><b>Claude Code</b><span>Used only as an evaluation baseline · not in the product</span></div></div>
+            </div>
+          </div>
+          <div class="mcp">
+            <span class="tag">MCP ↔ retrieval services</span>
+            <b>Retrieval implementation chosen per project</b>
+            <ul>
+              <li>grep / code index</li>
+              <li>Commit history search</li>
+              <li>Per-repository file reads</li>
+              <li>Assembled internally with Cordis</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="conn"><span class="down">Model requests</span></div>
+
+      <section class="layer l5" aria-label="Layer 5 Models">
+        <div class="no">5</div>
+        <h2>Models</h2>
+        <div class="cards">
+          <div class="card"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="6" rx="1.5"/><rect x="4" y="13" width="16" height="6" rx="1.5"/><path d="M8 8h.01M8 16h.01"/></svg><div><b>Local inference service</b><span>Small model · main model · fine-tuned ticket-understanding model</span></div></div>
+          <div class="card dim"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></svg><div><b>External API</b><span>Optional · development and baselines</span></div></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Cross-cutting modules">
+      <section class="panel gate">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Policy service and approvals</h3>
+        <ul>
+          <li>Project policy: freeze periods · forbidden paths</li>
+          <li>Intercept before tool execution <em>· deny if unavailable</em></li>
+          <li>Approval requests: requesters cannot self-approve</li>
+          <li>Agents cannot approve or authorize</li>
+        </ul>
+        <span class="link">← 4 ask before execution</span>
+      </section>
+
+      <section class="panel l3">
+        <h3><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>Rules · AGENTS.md</h3>
+        <ul>
+          <li>Only the version on the protected base branch counts</li>
+          <li>Injected by the platform; changes on the task branch do not count</li>
+          <li>Do not load in-repo <span class="mono">.pi/</span> resources</li>
+        </ul>
+        <span class="link">→ 4 injected into engine</span>
+      </section>
+
+      <section class="panel mem">
+        <h3><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 9h6v6H9z"/></svg>Session management</h3>
+        <ul>
+          <li>Platform session <em>· PostgreSQL · for humans</em></li>
+          <li>Engine session file <em>· stored outside the sandbox · for the model</em></li>
+          <li>Lease · checkpoint · crash recovery</li>
+        </ul>
+        <span class="link">↔ 3 continuous save · history restore</span>
+      </section>
+
+      <section class="panel mem">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.5V17h8v-3.5A6 6 0 0 0 12 3z"/><path d="M9 21h6"/></svg>Long-term memory</h3>
+        <ul>
+          <li>Store only background that cannot be inferred</li>
+          <li>The model can only propose <em>· evidence is verifiable</em></li>
+          <li>Trial for the author first → approve to widen</li>
+        </ul>
+        <span class="link">4 propose write → · → 3 recall on demand</span>
+      </section>
+    </aside>
+  </div>
+
+  <div class="layers3" aria-label="Three layers of gatekeeping">
+    <div class="k1"><b>Policy</b><span>Governs whether something may be done · enforced in code</span></div>
+    <div class="k2"><b>Rules</b><span>Govern how it should be done · decided in code review</span></div>
+    <div class="k3"><b>Memory</b><span>Governs what must be known while working · verify before use</span></div>
+  </div>
+
+  <div class="base" aria-label="Platform support">
+    <div><b>Event store and observability</b><span>Per-step latency, tokens, errors · failures can be pinpointed</span></div>
+    <div><b>Workers · queue · rate limits and quotas</b><span>API and worker separated · Redis · crash-loop protection</span></div>
+    <div><b>Evaluation framework</b><span>2×2 comparison · SWE-bench · synthetic tasks · poisoning tests</span></div>
+  </div>
+
+  <footer>
+    <div class="motto">Upper layers understand and route, lower layers execute through a unified interface; policy, rules, and memory gate in three layers</div>
+    <div class="stamp">Concept design · 2026-11</div>
+  </footer>
+</div>
+</body>
+</html>

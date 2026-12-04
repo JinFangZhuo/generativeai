@@ -1,0 +1,13 @@
+[project]
+name = "forgepilot-eval"
+version = "0.0.0"
+description = "ForgePilot eval framework: drives the runner through the stdio bridge, using only the cross-process protocol"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "docker: requires local Docker (skipped when Docker is unavailable)",
+  "swebench: requires the swebench dependency and the SWE-bench_Verified dataset",
+]

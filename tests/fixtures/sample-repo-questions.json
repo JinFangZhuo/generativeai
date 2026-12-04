@@ -1,0 +1,92 @@
+{
+  "sampleRepoHash": "5062bea787d0b527853a33ea3572d61226906848f6844e879b94cdca9c749b24",
+  "questionsHash": "9bb413b6b0d3899c304ccb84298405bbbb7566c54f037017f1d12625b7cbd663",
+  "questions": [
+    {
+      "id": "normalize_name",
+      "target": {
+        "path": "text_utils.py",
+        "line": 1
+      },
+      "question": "Where is the function normalize_name defined in text_utils.py called? Include calls through import aliases or module-qualified names; exclude the definition line and import lines.",
+      "answers": [
+        {
+          "path": "billing.py",
+          "line": 9
+        },
+        {
+          "path": "cli.py",
+          "line": 7
+        },
+        {
+          "path": "text_utils.py",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "compute_total",
+      "target": {
+        "path": "billing.py",
+        "line": 4
+      },
+      "question": "Where is the function compute_total defined in billing.py called? Include calls through import aliases or module-qualified names; exclude the definition line and import lines.",
+      "answers": [
+        {
+          "path": "billing.py",
+          "line": 13
+        },
+        {
+          "path": "orders.py",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "send_notice",
+      "target": {
+        "path": "notify.py",
+        "line": 4
+      },
+      "question": "Where is the function send_notice defined in notify.py called? Include calls through import aliases or module-qualified names; exclude the definition line and import lines.",
+      "answers": [
+        {
+          "path": "orders.py",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "load_config",
+      "target": {
+        "path": "config.py",
+        "line": 4
+      },
+      "question": "Where is the function load_config defined in config.py called? Include calls through import aliases or module-qualified names; exclude the definition line and import lines.",
+      "answers": [
+        {
+          "path": "cli.py",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "audit_event",
+      "target": {
+        "path": "audit.py",
+        "line": 4
+      },
+      "question": "Where is the function audit_event defined in audit.py called? Include calls through import aliases or module-qualified names; exclude the definition line and import lines.",
+      "answers": [
+        {
+          "path": "notify.py",
+          "line": 5
+        },
+        {
+          "path": "orders.py",
+          "line": 9
+        }
+      ]
+    }
+  ]
+}
