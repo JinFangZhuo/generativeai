@@ -15,5 +15,6 @@ models.local.json
 config/auth.json
 config/models-store.json
 eval/runs/
+t24s-server-2026-12-03.tar.zst
 eval/.cache/
 test-results/

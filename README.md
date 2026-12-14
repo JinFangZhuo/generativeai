@@ -4,7 +4,7 @@
 
 ForgePilot takes a bug report through code review, supervised repair and regression testing. A reviewer can inspect the agent's proposed edits, reject a change, and check that a new test actually catches the bug before exporting a patch.
 
-[Watch the English demo (4 min 58 s)](demo/ForgePilot_MyVoice_EN.mp4) · [Transcript](demo/Script_EN.txt) · [Captions](demo/ForgePilot_Slow_EN.srt) · [Review guide](docs/REVIEW.md) · [Experiments](docs/REPRODUCING.md) · [Analysis notebook](results/analysis.ipynb)
+[Watch the English demo (4 min 58 s)](demo/ForgePilot_MyVoice_EN.mp4) · [Transcript](demo/Script_EN.txt) · [Captions](demo/ForgePilot_Slow_EN.srt) · [Review guide](docs/REVIEW.md) · [SWE-bench results](results/swebench/) · [Experiments](docs/REPRODUCING.md) · [Analysis notebook](results/analysis.ipynb)
 
 ![The workbench pauses for approval of a new coupon regression test after all six original tests pass.](demo/workbench.png)
 
@@ -15,6 +15,7 @@ ForgePilot takes a bug report through code review, supervised repair and regress
 | Explore without installing anything | Download and extract the repository, then open [workbench.html](studio/public/workbench.html) locally in Chrome or Edge | Local code review, notes and saved repair evidence. Open FP-100 for the successful case or FP-102 for the blocked edit. |
 | Approve a repair yourself | Follow the setup below and create a coupon ticket | The real engine executes scripted model calls in a fresh copy. Python runs the tests. No API key is needed. |
 | Inspect a benchmark repair | Open FP-101 or [the SymPy explorer](studio/public/index.html) locally | Explore recorded results for SWE-bench `sympy__sympy-13877`. [Repeat the test run](docs/REPRODUCING.md#sympy-repair) independently. |
+| Reproduce the SWE-bench scores | Run `python scripts/swebench_results.py` with Python 3.10+ | Recalculate outcomes, confidence intervals, paired disagreements and token costs from [52 recorded runs](results/swebench/runs.csv). No API key or Docker required. |
 | Measure context growth | Run `python scripts/offline-compaction/replay.py` with Python 3.10+ | Compare five policies on 498 trajectories using bundled numeric data and the standard library. |
 
 On GitHub, download the MP4 using **View raw** if the file opens without a player. The workbench's **Watch demo** button plays the same video locally.
@@ -57,7 +58,7 @@ Use only trusted inputs. The local server can execute test commands with your ac
 | Checkout | 6 initial passes, 2 new failures on original, 8 final passes | [Integration test](studio/checkout.test.mjs) |
 | SymPy | 110/111 before, 111/111 after. The size-six determinant returns zero. | [Before](studio/public/before.txt) · [After](studio/public/after.txt) |
 | Context simulation | Fold plus deduplication reduces simulated cost by 47.9% and P95 peak context by 58.0% | [Five-policy table](results/compaction.json) |
-| Online study in the report | 24/30 tasks resolved. The complete per-task grades are unavailable in this snapshot. | [Scope and uncertainty](docs/REPRODUCING.md#online-study) |
+| SWE-bench Verified · Qwen3.8-flash | Recorded baseline **24/30 (80.0%)**. Two repeats on 11 of those tasks resolved 13/22. | [Run comparison and sensitivity check](results/swebench/) · [Source verification](docs/REPRODUCING.md#online-study) |
 
 ## Find the code
 

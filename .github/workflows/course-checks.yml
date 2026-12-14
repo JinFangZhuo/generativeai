@@ -38,10 +38,11 @@ jobs:
       - name: Verify evidence and compare simulation algorithms
         run: |
           pnpm verify:results
+          python scripts/swebench_results.py
           python scripts/offline-compaction/replay.py
           python scripts/offline-compaction/benchmark.py --repeats 1
       - name: Test analysis scripts
         run: |
           python -m pip install pytest==8.4.2
           if ! command -v zstd > /dev/null; then sudo apt-get update && sudo apt-get install -y zstd; fi
-          python -m pytest -q eval/tests/test_offline_compaction*.py
+          python -m pytest -q eval/tests/test_offline_compaction*.py eval/tests/test_swebench_results.py

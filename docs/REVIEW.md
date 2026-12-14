@@ -16,6 +16,10 @@
 
 **Other paths.** Use **New agent run** to ask a code question with a configured provider. **Code review · my files** supports local source inspection and review notes. **Eval traces** exposes captured model runs. The agent's scripted example, the historical traces and provider-backed runs are labeled separately. The local notebook's fold control changes the display. The cost study evaluates a separate context policy offline.
 
+## Reproduce the recorded scores
+
+Run `python scripts/swebench_results.py` for the offline analysis. The [paired results](../results/swebench/) show which tasks changed outcome. The [archive check](REPRODUCING.md#online-study) validates the table against the original logs and grades.
+
 ## Environment
 
 | Component | Required for | Tested or pinned version |
@@ -32,9 +36,9 @@ Start with the [root setup](../README.md#run-the-workbench). No provider, Docker
 
 ## Validation
 
-A clean Ubuntu checkout passed 626 engine tests across 34 files, five workbench tests, nine verdict tests and the checkout integration test. The Windows run also passed the browser suite and 83 offline analysis tests. [Continuous checks](../.github/workflows/course-checks.yml) cover the engine, checkout, saved evidence and offline calculations without a model key.
+A clean Ubuntu checkout passed 626 engine tests across 34 files, five workbench tests, nine verdict tests and the checkout integration test. The Windows run also passed the browser suite and 83 compaction tests. Five additional tests check the SWE-bench analysis. [Continuous checks](../.github/workflows/course-checks.yml) cover the engine, checkout, saved evidence and offline calculations without a model key.
 
-Run these commands in the repository root after installing dependencies. Use a Python 3.10+ interpreter for the last two lines.
+Run these commands in the repository root after installing dependencies. Use a Python 3.10+ interpreter for the last three lines.
 
 ```bash
 pnpm typecheck
@@ -43,6 +47,7 @@ pnpm test:workbench
 pnpm test:verification
 pnpm test:checkout
 pnpm verify:results
+python scripts/swebench_results.py
 python scripts/offline-compaction/replay.py
 python scripts/offline-compaction/benchmark.py --repeats 3
 ```
@@ -53,7 +58,7 @@ For the complete TypeScript engine tests and the Python analysis suite, run in U
 pnpm exec vitest run --maxWorkers=4 --minWorkers=1
 python3 -m venv .venv
 .venv/bin/python -m pip install pytest
-.venv/bin/python -m pytest -q eval/tests/test_offline_compaction*.py
+.venv/bin/python -m pytest -q eval/tests/test_offline_compaction*.py eval/tests/test_swebench_results.py
 ```
 
 For the browser suite, leave `pnpm start` running at its default address. Run these commands in a second terminal. The Chrome context is temporary and uses no personal browser profile.
@@ -75,9 +80,9 @@ pnpm test:browser
 | Robust error handling | [Server](../console/server.ts) and [browser checks](../studio/check-workbench.mjs) | Invalid JSON returns 400 and oversized payloads return 413. A corrupt browser store opens a temporary session without overwriting the original. |
 | Performance | [Streaming simulation](../scripts/offline-compaction/cache_sim.py) | Compare timings and check exact agreement on 2,490 cases with [benchmark.py](../scripts/offline-compaction/benchmark.py). |
 | Integration tests | [Engine](../tests/integration/), [checkout](../studio/checkout.test.mjs) and [Chrome](../studio/test.mjs) | Exercise the approval and rejection paths, test execution, responsive layouts and video seeking. |
-| Reproducible experiments | [Replay](../scripts/offline-compaction/replay.py) and [SymPy](../scripts/reproduce_sympy.py) | Rebuild the five rows or run the 111 tests on both versions. |
+| Reproducible experiments | [SWE-bench](../scripts/swebench_results.py), [replay](../scripts/offline-compaction/replay.py) and [SymPy](../scripts/reproduce_sympy.py) | Recompute 52 outcomes, compare five context policies and run the 111 local tests on both versions. |
 | Experimental setup | [Provenance and parameters](REPRODUCING.md#inputs-and-assumptions) | Check the dataset revision, digest, selection rule and token pricing. |
-| Results | [Policy comparison](REPRODUCING.md#results) and [saved results](../results/) | Separate simulated costs, executable regression tests and reported online counts. |
+| Results | [Policy comparison](REPRODUCING.md#results) and [saved results](../results/) | Separate simulated costs, executable regression tests and [measured online results](../results/swebench/). |
 | Analysis scripts and notebook | [Notebook](../results/analysis.ipynb) and [scripts](../scripts/offline-compaction/) | Run every cell to recalculate estimates and uncertainty. |
 | Installation | [Installation commands](../README.md#run-the-workbench) | Clone the repository, install the locked dependencies and build. |
 | Environment | [Version matrix](#environment) | Choose the dependencies for each check. |

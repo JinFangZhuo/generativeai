@@ -1,0 +1,143 @@
+{
+  "source": "https://github.com/Jieming-web/pipewright/releases/tag/t24s-data-2026-12-03",
+  "sha256": "d84567cea7614dbda06a602e7dedbbf27fa603873d50bac72844af2912ff57b9",
+  "runner": "405a37d2cc028787b82981a611ae416fa69941d2 pi@1.5.1 node@24.15.0",
+  "model": "qwen3.8-flash",
+  "config_hash": "f783106f6535a98f8d7fdd3cb4b357082006d0c3f67fa6585438e8d71e37873d",
+  "comparison_order": [
+    "repeat1-repeat2",
+    "baseline-repeat1",
+    "baseline-repeat2"
+  ],
+  "published": {
+    "baseline": {
+      "runs": 30,
+      "resolved": 24,
+      "outcomes": {
+        "resolved": 24,
+        "tool_budget": 1,
+        "unresolved": 5
+      },
+      "percent": 80.0,
+      "wilson95_percent": [
+        62.7,
+        90.5
+      ],
+      "cost_cny": 8.1865088,
+      "cost_usd": 1.23,
+      "incomplete_usage": 1,
+      "completed_calls": 1487,
+      "mean_tool_calls": 49.6,
+      "malformed": 15,
+      "malformed_percent": 1.0,
+      "peak_tokens_p50_p95_max": [
+        37623,
+        86955,
+        126937
+      ],
+      "mean_wall_seconds": 552.4
+    },
+    "repeats": {
+      "runs": 22,
+      "resolved": 13,
+      "outcomes": {
+        "resolved": 13,
+        "timeout": 2,
+        "tool_budget": 3,
+        "unresolved": 4
+      },
+      "percent": 59.1,
+      "wilson95_percent": [
+        38.7,
+        76.7
+      ],
+      "cost_cny": 7.762343,
+      "cost_usd": 1.17,
+      "incomplete_usage": 5,
+      "completed_calls": 1229,
+      "mean_tool_calls": 55.9,
+      "malformed": 18,
+      "malformed_percent": 1.5,
+      "peak_tokens_p50_p95_max": [
+        44963,
+        89781,
+        136732
+      ],
+      "mean_wall_seconds": 559.5
+    },
+    "overlap_baseline_resolved": 8,
+    "disagreements": [
+      1,
+      2,
+      1
+    ],
+    "comparisons": 33,
+    "disagreement_percent": 12.1
+  },
+  "sensitivity_omitted": "pydata__xarray-6461",
+  "sensitivity": {
+    "baseline": {
+      "runs": 29,
+      "resolved": 23,
+      "outcomes": {
+        "resolved": 23,
+        "tool_budget": 1,
+        "unresolved": 5
+      },
+      "percent": 79.3,
+      "wilson95_percent": [
+        61.6,
+        90.2
+      ],
+      "cost_cny": 7.4718651,
+      "cost_usd": 1.12,
+      "incomplete_usage": 1,
+      "completed_calls": 1394,
+      "mean_tool_calls": 48.1,
+      "malformed": 15,
+      "malformed_percent": 1.1,
+      "peak_tokens_p50_p95_max": [
+        37623,
+        79327,
+        126937
+      ],
+      "mean_wall_seconds": 522.3
+    },
+    "repeats": {
+      "runs": 20,
+      "resolved": 12,
+      "outcomes": {
+        "resolved": 12,
+        "timeout": 2,
+        "tool_budget": 3,
+        "unresolved": 3
+      },
+      "percent": 60.0,
+      "wilson95_percent": [
+        38.7,
+        78.1
+      ],
+      "cost_cny": 7.1617755,
+      "cost_usd": 1.08,
+      "incomplete_usage": 5,
+      "completed_calls": 1130,
+      "mean_tool_calls": 56.5,
+      "malformed": 16,
+      "malformed_percent": 1.4,
+      "peak_tokens_p50_p95_max": [
+        44963,
+        132310,
+        136732
+      ],
+      "mean_wall_seconds": 572.6
+    },
+    "overlap_baseline_resolved": 7,
+    "disagreements": [
+      0,
+      1,
+      1
+    ],
+    "comparisons": 30,
+    "disagreement_percent": 6.7
+  }
+}

@@ -87,13 +87,36 @@ Expected results are [110 passed and one failed](../studio/public/before.txt) fo
 
 ## Online study
 
-The submitted report gives these Qwen3.8-flash aggregates. Thinking was enabled with a 16,384-token budget, temperature 1.0, top-p 0.95, 100 tool calls and a 1,800-second limit per task.
+The [T24-S server release](https://github.com/Jieming-web/pipewright/releases/tag/t24s-data-2026-12-03) contains the original ForgePilot runs on SWE-bench Verified. The [results page](../results/swebench/) compares all 11 repeated tasks. The [notebook](../results/analysis.ipynb) and command below use the same 52 rows.
 
-| Set | Runs resolved | 95% Wilson interval | Total cost |
-|---|---:|---:|---:|
-| [Development](../eval/tasksets/dev-v1.json) | 24/30 (80.0%) | 62.7–90.5% | USD 1.23 |
-| [Two repeats of 11 tasks](../eval/tasksets/dev-noise11-v1.json) | 13/22 (59.1%) | 38.7–76.7% | USD 1.17 |
+### Recalculate locally
 
-The 11 tasks overlap the development set. The baseline resolved 8 of those 11. Across the three pairwise comparisons there were 1, 2 and 1 disagreements out of 11 each (4/33). These comparisons share observations. The [notebook](../results/analysis.ipynb) verifies the arithmetic using reported counts. The complete 52 raw run records and exact online configuration are unavailable here, so these aggregates cannot be independently regenerated from this snapshot.
+With Python 3.10 or newer, run this from the repository root. No network, API key, Docker daemon or package installation is needed.
 
-[Four archived Qwen3.6 grades](../eval/traces/README.md) cover two Astropy issues. Three are repetitions of the same smoke case. `pnpm verify:results` checks each record against its grade. The [frozen Qwen3.6 config](../eval/configs/frozen-baseline-v1.yaml) belongs to an older tool contract. Keep that control unchanged. A new online study would need a separately versioned, compatible configuration, Docker images, the pinned dataset and provider access.
+```bash
+python scripts/swebench_results.py
+```
+
+The [script](../scripts/swebench_results.py) checks that [runs.csv](../results/swebench/runs.csv) has one observation for every expected task and repeat. It recomputes the [summary](../results/swebench/summary.json) and exits with an error on disagreement. The two task sets are [dev-v1](../eval/tasksets/dev-v1.json) and [dev-noise11-v1](../eval/tasksets/dev-noise11-v1.json). A timeout or exhausted tool budget counts as a failure.
+
+### Verify against the original archive
+
+These optional commands fetch about 18 MB and stream the compressed records without extracting the 3.3 GB archive. On Windows use `curl.exe`. Run the commands in a Python environment where the `zstandard` package can be installed.
+
+```bash
+python -m pip install zstandard
+curl -fL -o t24s-server-2026-12-03.tar.zst https://github.com/Jieming-web/pipewright/releases/download/t24s-data-2026-12-03/t24s-server-2026-12-03.tar.zst
+python scripts/swebench_results.py --archive t24s-server-2026-12-03.tar.zst
+```
+
+The importer requires SHA-256 `d84567cea7614dbda06a602e7dedbbf27fa603873d50bac72844af2912ff57b9`. It checks the runner, model, configuration hash, task set hashes and pinned grading images. It reads `done.json` for each attempt, compares all 46 graded outcomes with the corresponding Docker reports, and counts the six stopped runs. It derives call and context metrics from `events.jsonl`. Both groups must agree with the archived summaries and every exported row must match the committed CSV. Append `--write` to regenerate the two data files from the verified archive.
+
+Only the development and repeat groups contribute to the scores. The separate 18-task localization probe has a different objective. The repository stores numeric measurements, task IDs and outcomes. The release retains the original logs.
+
+### Experimental conditions
+
+The release identifies source commit `405a37d2cc028787b82981a611ae416fa69941d2`, pi 1.5.1, Node 24.15.0, Qwen3.8-flash and a Linux x86-64 server. The report specifies high thinking with a 16,384-token budget, temperature 1.0, top-p 0.95, 100 tool calls and 1,800 seconds per task. The exact configuration hash is recorded in [summary.json](../results/swebench/summary.json). The release tag points to a different commit. The archive reproduces the analysis of the recorded experiment. A fresh provider run would also require the original runner source and `eval/configs/qwen3.8-flash-core-tools.yaml`.
+
+The archived baseline includes `sympy__sympy-13877`. Its graded patch returns `cancel(ret)`, the same change as the [local demonstration](#sympy-repair). The local pytest run and the server grade are independent checks.
+
+[Four older Qwen3.6 records](../eval/traces/README.md) cover two Astropy issues and are checked separately by `pnpm verify:results`. They contribute no rows to this study.
