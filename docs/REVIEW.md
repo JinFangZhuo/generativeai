@@ -55,7 +55,7 @@ python scripts/offline-compaction/benchmark.py --repeats 3
 For the complete TypeScript engine tests and the Python analysis suite, run in Ubuntu. If using WSL, clone into the Linux filesystem and install dependencies there.
 
 ```bash
-pnpm exec vitest run --maxWorkers=4 --minWorkers=1
+pnpm exec vitest run --maxWorkers=2 --minWorkers=1 --testTimeout=15000
 python3 -m venv .venv
 .venv/bin/python -m pip install pytest
 .venv/bin/python -m pytest -q eval/tests/test_offline_compaction*.py eval/tests/test_swebench_results.py

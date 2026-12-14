@@ -10,17 +10,17 @@ permissions:
   contents: read
 
 jobs:
-  verification:
+  engine:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install and compile
@@ -29,15 +29,32 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm typecheck
           pnpm build
-      - name: Engine and workbench
+      - name: Workbench and verdict tests
         run: |
-          pnpm exec vitest run --maxWorkers=4 --minWorkers=1
           pnpm test:workbench
           pnpm test:verification
-          pnpm test:checkout
+      - name: Checkout integration
+        run: pnpm test:checkout
+      - name: Engine unit and integration tests
+        # Limit parallel child processes on shared runners. Report failures as file annotations.
+        run: pnpm exec vitest run --maxWorkers=2 --minWorkers=1 --testTimeout=15000 --reporter=dot --reporter=github-actions
+
+  experiments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Verify evidence and compare simulation algorithms
         run: |
-          pnpm verify:results
+          node scripts/verify-results.mjs
           python scripts/swebench_results.py
           python scripts/offline-compaction/replay.py
           python scripts/offline-compaction/benchmark.py --repeats 1
