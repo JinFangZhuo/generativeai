@@ -1,6 +1,6 @@
 # 016: Bug repair loop and RSI refinements
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (RSI proposals go through PRs, not platform approval tickets)
 - **Date**: 2026-11-21
 - **Related**: proposal.md R14, R15, S13, S15 / design.md 3.4, 3.5, 3.11, 3.13, 3.15, 3.17, 3.18 / tasks.md T1, T2, T6, T7, T9, T18, T19, T21, T23 / supplements 013 (does not supersede it)
 

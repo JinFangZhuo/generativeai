@@ -1,6 +1,6 @@
 # 008: Three layers: policy, rules, memory
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (the policy service is narrowed to intercepting dangerous operations; centralized configuration of project policies is to be redesigned)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R6, R13 / design.md 3.6, 3.15, 5.1
 

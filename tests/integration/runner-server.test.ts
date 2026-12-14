@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseRunnerMessage, type RunnerMessage, type StartTask } from "../../packages/engine-protocol/src/index.js";
-import { PiEngine } from "../../packages/engine-runner/src/pi-engine.js";
+import { CoreEngine } from "../../packages/engine-runner/src/core-engine.js";
 import { startRunnerServer } from "../../packages/engine-runner/src/runner-server.js";
 import { fakeModelsJson, startFakeOpenAIServer, TOOL, type FakeOpenAIServer, type ScriptedTurn } from "../helpers/fake-openai-server.js";
 import { fifoReader } from "../helpers/fifo.js";
@@ -17,12 +17,10 @@ let root: string;
 let servers: FakeOpenAIServer[];
 let runners: Runner[];
 const p = (...s: string[]) => join(root, ...s);
-const savedTmp = process.env.TMPDIR;
 
 beforeEach(() => {
   root = realpathSync(mkdtempSync(join(tmpdir(), "fp-rs-")));
-  for (const d of ["model", "work", "sessions", "tmp"]) mkdirSync(p(d));
-  process.env.TMPDIR = p("tmp"); // the engine's scratchDir is created under os.tmpdir(): put it inside this test's root so cleanup can be asserted
+  for (const d of ["model", "work", "sessions"]) mkdirSync(p(d));
   servers = [];
   runners = [];
 });
@@ -31,7 +29,6 @@ afterEach(async () => {
   try {
     await Promise.all(runners.map((r) => r.close()));
     await Promise.all(servers.map((s) => s.close()));
-    if (savedTmp === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = savedTmp;
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -76,7 +73,6 @@ const allow = (m: RunnerMessage, send: (x: unknown) => void) => {
   if (m.type === "intercept_request") send({ type: "intercept_decision", requestId: `d-${m.callId}`, callId: m.callId, decision: "allow" });
 };
 const errors = (c: Client) => c.msgs.filter((m) => m.type === "error");
-const scratchLeft = () => readdirSync(p("tmp")).filter((n) => n.startsWith("fp-run-"));
 const portClosed = (port: number) =>
   new Promise<boolean>((ok) => { const ws = new WebSocket(`ws://127.0.0.1:${port}`); ws.addEventListener("open", () => { ws.close(); ok(false); }); ws.addEventListener("error", () => ok(true)); });
 
@@ -102,7 +98,6 @@ describe.sequential("runner server: normal flow", () => {
     expect(checkFlow(c)).toEqual(["run.started", "text.delta", "text.delta", "model.request.finished", "message.completed", "run.settled"]);
     expect(await runner.done).toEqual({ ok: true });
     expect(await portClosed(runner.port)).toBe(true);
-    expect(scratchLeft()).toEqual([]);
   }, 10_000);
 
   it("decision/confirm round trip: confirm -> tool runs after approval; duplicate decisions and confirms get stale_response (with their own requestId), completed decision unchanged", async () => {
@@ -141,19 +136,20 @@ describe.sequential("runner server: normal flow", () => {
 });
 
 describe.sequential("runner server: pre-start rejections and protocol errors", () => {
-  it("policy / resume return not_implemented: no session created, no model request, stays idle and can then start normally", async () => {
+  it("policy / resume / sessionDir return not_implemented: no session created, no model request, stays idle and can then start normally", async () => {
     const { s, runner } = await setup([{ kind: "text", chunks: ["ok"] }]);
     const c = await connect(runner.port);
     c.send(start({ requestId: "P", interceptMode: "policy", sessionDir: "sp" }));
     c.send(start({ requestId: "R", resume: { sessionFileRef: "x" }, sessionDir: "sr" }));
-    await c.until((m) => m.type === "error" && m.requestId === "R");
+    c.send(start({ requestId: "S", sessionDir: "ss" })); // session storage is not implemented since T24-2 (T25)
+    await c.until((m) => m.type === "error" && m.requestId === "S");
     expect(errors(c)).toEqual([
       expect.objectContaining({ requestId: "P", code: "not_implemented" }),
       expect.objectContaining({ requestId: "R", code: "not_implemented" }),
+      expect.objectContaining({ requestId: "S", code: "not_implemented" }),
     ]);
     expect(readdirSync(p("sessions"))).toEqual([]);
     expect(s.requests.length).toBe(0);
-    expect(scratchLeft()).toEqual([]);
     c.send(start());
     await c.closed;
     expect(checkFlow(c).at(-1)).toBe("run.settled");
@@ -247,7 +243,6 @@ describe.sequential("runner server: cancel, disconnect and exit", () => {
     expect(await runner.done).toEqual({ ok: true });
     expect(existsSync(p("work/never.marker"))).toBe(false);
     expect(s.requests.length).toBe(1);
-    expect(scratchLeft()).toEqual([]);
   }, 10_000);
 
   it("client disconnects while running: cancel and exit without waiting for reconnect; tool not executed, done ok", async () => {
@@ -258,7 +253,6 @@ describe.sequential("runner server: cancel, disconnect and exit", () => {
     expect(await portClosed(runner.port)).toBe(true);
     expect(existsSync(p("work/never.marker"))).toBe(false);
     expect(s.requests.length).toBe(1);
-    expect(scratchLeft()).toEqual([]);
   }, 10_000);
 
   it("client disconnects while idle: exit directly, done ok", async () => {
@@ -287,10 +281,9 @@ describe.sequential("runner server: cancel, disconnect and exit", () => {
     c.send(start());
     await closing;
     expect(await runner.done).toEqual({ ok: true });
-    await new Promise((r) => setTimeout(r, 500)); // give a wrongly started engine time to create scratchDir and request the model
+    await new Promise((r) => setTimeout(r, 500)); // give a wrongly started engine time to request the model
     expect(c.msgs.filter((m) => m.type === "accepted")).toEqual([]);
     expect(s.requests.length).toBe(0);
-    expect(scratchLeft()).toEqual([]);
   }, 10_000);
 
   it("client never sends a close frame: done still resolves within seconds, not delayed by ws's 30-second handshake timeout", async () => {
@@ -338,7 +331,7 @@ describe.sequential("runner server: cancel, disconnect and exit", () => {
 
   it("engine run never ends: after close(), done still resolves to ok:false within the backstop limit", async () => {
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    vi.spyOn(PiEngine.prototype, "run").mockReturnValue(new Promise<void>(() => {}));
+    vi.spyOn(CoreEngine.prototype, "run").mockReturnValue(new Promise<void>(() => {}));
     const { runner } = await setup([]);
     const c = await connect(runner.port);
     c.send(start());

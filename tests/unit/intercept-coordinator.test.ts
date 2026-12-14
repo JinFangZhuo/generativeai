@@ -1,7 +1,6 @@
 import { getEventListeners } from "node:events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInterceptCoordinator } from "../../packages/engine-runner/src/intercept-coordinator.js";
-import { createInterceptExtension } from "../../packages/engine-runner/src/intercept-extension.js";
 import type { ConfirmResponse, InterceptDecision, RunnerMessage } from "../../packages/engine-protocol/src/index.js";
 
 const req = { callId: "c1", toolName: "bash", input: { command: "ls" } };
@@ -232,23 +231,4 @@ describe("cleanup, independent timers and duplicate callId", () => {
   });
 });
 
-describe("createInterceptExtension", () => {
-  function handler(decide: Parameters<typeof createInterceptExtension>[0]) {
-    let h: ((e: unknown) => Promise<unknown>) | undefined;
-    createInterceptExtension(decide, new AbortController().signal)({ on: (n: string, f: never) => n === "tool_call" && (h = f) } as never);
-    return h!;
-  }
-  const ev = { toolCallId: "c1", toolName: "bash", input: { a: 1 } };
-
-  it("allow returns undefined and passes callId/toolName/input", async () => {
-    let got: unknown;
-    const h = handler(async (r) => ((got = r), { decision: "allow" }));
-    expect(await h(ev)).toBeUndefined();
-    expect(got).toEqual({ callId: "c1", toolName: "bash", input: { a: 1 } });
-  });
-
-  it("block returns {block:true, reason}", async () => {
-    const h = handler(async () => ({ decision: "block", reason: "no" }));
-    expect(await h(ev)).toEqual({ block: true, reason: "no" });
-  });
-});
+// T24-2: createInterceptExtension (pi extension) was removed together with pi-coding-agent; core's beforeToolCall hook is covered by the interception cases in core-engine.test.ts

@@ -57,3 +57,15 @@ describe("model.request.finished", () => {
   });
 });
 
+
+describe("steer.undelivered", () => {
+  it("accepts both reasons and non-empty texts", () => {
+    expect(AgentEventSchema.safeParse({ type: "steer.undelivered", texts: ["a", "b"], reason: "queued" }).success).toBe(true);
+    expect(AgentEventSchema.safeParse({ type: "steer.undelivered", texts: ["a"], reason: "no_response" }).success).toBe(true);
+  });
+  it("rejects empty texts and unknown reason", () => {
+    expect(AgentEventSchema.safeParse({ type: "steer.undelivered", texts: [], reason: "queued" }).success).toBe(false);
+    expect(AgentEventSchema.safeParse({ type: "steer.undelivered", texts: ["a"], reason: "late" }).success).toBe(false);
+    expect(AgentEventSchema.safeParse({ type: "steer.undelivered", reason: "queued" }).success).toBe(false);
+  });
+});

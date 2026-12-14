@@ -7,7 +7,9 @@ import { parse } from "yaml";
 
 const PI_PREFIX = "@earendil-works/pi-"; // convention: all pi-* packages stay unmodified
 const PI_VERSION = "1.5.1"; // shortcut: assumes all pi packages release in lockstep at one version; switch to a per-package map if they diverge.
-const VENDORED = ["vendor/pi", "vendor/pi-mono", "third_party/pi", "external/pi", "pi", "packages/pi", "packages/pi-coding-agent"];
+// The four packages used by T24: pi-coding-agent (now only a root devDependency, used by tests and analysis scripts), pi-agent-core, pi-ai, pi-mcp (T24-7), all at PI_VERSION
+const PI_PACKAGES = ["pi-coding-agent", "pi-agent-core", "pi-ai", "pi-mcp"];
+const VENDORED = ["vendor/pi", "vendor/pi-mono", "third_party/pi", "external/pi", "pi", "packages/pi", ...PI_PACKAGES.map((n) => `packages/${n}`)];
 const DEP_FIELDS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));

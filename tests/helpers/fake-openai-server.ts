@@ -1,12 +1,14 @@
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import type { Model } from "@earendil-works/pi-ai";
 
 /**
  * Each script entry serves one POST /chat/completions, consumed in arrival order; once exhausted it errors instead of reusing entries.
  * reasoning: thinking deltas sent first as delta.reasoning_content (the shape of Bailian qwen thinking mode; pi 1.5.1 openai-completions parses them as thinking content items).
  */
 export type ScriptedTurn =
-  | { kind: "text"; chunks: string[]; reasoning?: string[]; chunkDelayMs?: number }
+  /** gate: the last text chunk is sent only after it resolves (deterministically lands a steer during this streamed reply) */
+  | { kind: "text"; chunks: string[]; reasoning?: string[]; chunkDelayMs?: number; gate?: Promise<void> }
   /** Destroy the connection right after sending the text chunks: no finish chunk, usage, or [DONE]; used for "disconnect mid-reply" (0B.2 stream-drop) */
   | { kind: "drop"; chunks: string[]; chunkDelayMs?: number }
   | {
@@ -19,7 +21,8 @@ export type ScriptedTurn =
       style?: "split" | "whole";
       chunkDelayMs?: number;
     }
-  | { kind: "error"; status: number; body?: unknown }
+  /** gate: after receiving the request, the error is returned only after it resolves (deterministically lands a steer while this request is in flight) */
+  | { kind: "error"; status: number; body?: unknown; gate?: Promise<void> }
   /** Never respond until the client aborts (recorded in aborted) or the server closes: deterministically observe "a request sent before cancel gets aborted" */
   | { kind: "hang" };
 
@@ -52,6 +55,9 @@ export async function startFakeOpenAIServer(turns: ScriptedTurn[], host = "127.0
       signal.addEventListener("abort", () => { clearTimeout(t); done(); }, { once: true });
     });
 
+  const waitGate = (gate: Promise<void> | undefined, signal: AbortSignal) =>
+    gate && Promise.race([gate, new Promise<void>((done) => (signal.aborted ? done() : signal.addEventListener("abort", () => done(), { once: true })))]);
+
   const sendJson = (res: ServerResponse, status: number, body: unknown) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
@@ -79,7 +85,10 @@ export async function startFakeOpenAIServer(turns: ScriptedTurn[], host = "127.0
           errors.push(msg);
           return sendJson(res, 500, { error: { message: msg } });
         }
-        if (turn.kind === "error") return sendJson(res, turn.status, turn.body ?? { error: { message: "scripted error" } });
+        if (turn.kind === "error") {
+          await waitGate(turn.gate, gone.signal);
+          return sendJson(res, turn.status, turn.body ?? { error: { message: "scripted error" } });
+        }
         if (turn.kind === "hang") {
           const index = requests.length - 1;
           await new Promise((done) => (gone.signal.aborted ? done(0) : gone.signal.addEventListener("abort", done, { once: true })));
@@ -112,6 +121,7 @@ export async function startFakeOpenAIServer(turns: ScriptedTurn[], host = "127.0
       finish = "stop";
       for (const [i, c] of turn.chunks.entries()) {
         if (i) await sleep(delay, signal);
+        if (turn.kind === "text" && i === turn.chunks.length - 1) await waitGate(turn.gate, signal);
         send(choice(i || reasoning.length ? { content: c } : { role: "assistant", content: c }));
       }
       // The empty write's callback fires only after earlier chunks are flushed; destroying directly would drop chunks in the cork buffer
@@ -169,6 +179,13 @@ export function fakeModelsJson(baseUrl: string): object {
     },
   };
 }
+
+/** pi-ai model object for the same model as fakeModelsJson, passed directly to core's Agent (not via models.json) */
+export const fakeModel = (baseUrl: string): Model<"openai-completions"> => ({
+  id: "fake-model", name: "fake-model", api: "openai-completions", provider: "fake", baseUrl,
+  reasoning: false, input: ["text"], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 32768, maxTokens: 4096,
+  compat: { supportsStore: false, supportsDeveloperRole: false, supportsReasoningEffort: false },
+});
 
 /** Two-turn script: first the model calls bash to run cmd, then it ends with a text reply */
 export const TOOL = (cmd: string): ScriptedTurn[] => [{ kind: "toolCall", name: "bash", args: { command: cmd }, id: "c1" }, { kind: "text", chunks: ["done"] }];

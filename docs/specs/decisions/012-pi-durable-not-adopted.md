@@ -1,6 +1,6 @@
 # 012: pi-durable is not adopted; its design is borrowed
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (the MVP is single-user; service splitting, leases, rate limiting and quotas are deferred)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R3, S5 / design.md 3.5, 3.10 / tasks.md T3, T14
 

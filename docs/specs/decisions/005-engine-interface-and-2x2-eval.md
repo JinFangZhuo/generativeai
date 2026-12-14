@@ -1,6 +1,6 @@
 # 005: Unified engine interface and the 2x2 comparison
 
-- **Status**: Confirmed
+- **Status**: Confirmed; annotated by 018 (the pi adapter is now based on pi-agent-core)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R1, S10 / design.md Sections 1, 3.11
 

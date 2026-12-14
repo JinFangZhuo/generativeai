@@ -1,5 +1,7 @@
 # Raw pi event samples
 
+> Since T24-2 (2026-11-29) the runner uses pi-agent-core and `scripts/record-pi-fixtures.ts` records into `../core-events/` instead; the fake-model samples in this directory are no longer regenerated and are kept as a record of the pi-coding-agent period (the `t1-usage` tests still read them); the real API samples are still used by the converter tests as before.
+
 All `.jsonl` files here are **real pi output**; there are no hand-written events. There are currently no synthetic samples; if hand-written edge-case samples are added later, their file names must contain `synthetic` and they must be described separately in this file. Two sources:
 - Fake-model samples (up to "Redaction rules" below): recorded through the SDK by `scripts/record-pi-fixtures.ts`.
 - Real API samples `real-qwen-api-*.jsonl`: selected from the raw events the runner recorded during a real Task 10B run, then redacted; see "Real API samples" at the end.

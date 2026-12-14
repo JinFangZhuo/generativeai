@@ -1,6 +1,6 @@
 # 004: The orchestration layer uses a local small model for understanding and rules for routing
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (permissions are handed to the enterprise system; the approval flow is dropped)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R11, S10 / design.md 3.3-3.7
 

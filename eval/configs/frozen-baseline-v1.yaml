@@ -1,0 +1,34 @@
+# Frozen control-group config (T2 acceptance 6 "baseline frozen"; author 2026-11-28: "The baseline must be frozen: pi version, model version, temperature, task list,
+# turn limit all fixed and written into a config file, and every control group from now on uses the same one.")
+# This file is a record and is not read by the eval harness; eval/tests/test_frozen_baseline.py checks that the values below match the actual files, to prevent drift.
+# Changing any item makes a new version: create frozen-baseline-v2.yaml instead of editing this file.
+
+engine:
+  pi_coding_agent: 1.5.1          # test checks the root package.json (after T24 engine-runner no longer depends on it; pinned only via code_commit)
+  code_commit: 9907ab694cef4df453767af6d4cbaf730901e8ca  # recorded only, not checked: last change to the runner and eval harness code; control groups must run at this commit
+
+model:
+  provider: qwen-api
+  id: qwen3.6-35b-a3b             # Bailian Beijing; the id carries no snapshot date, so a silent weight update by Bailian cannot be seen from here (noted in reports)
+  thinking: low
+  sampling: {temperature: 1.0, top_p: 0.95}   # written into every request by the model proxy
+
+limits:
+  max_tool_calls: 100
+  task_timeout_s: 1800
+
+config:
+  path: eval/configs/qwen3.6.yaml
+  config_hash: b20c5698d622136a0f2a92a1e6f842b07fda44e6e78a2c010144dadf31a7e94e  # forgepilot_eval.config.config_hash, including the prompt swe-v1.txt;
+  # changing qwen3.6.yaml or swe-v1.txt makes the test fail, on purpose: put a new config in a new file, do not change the values here
+
+tasksets:
+  dev-v1:
+    path: eval/tasksets/dev-v1.json
+    sha256: e9c3137d9918687ebc6553b9efbf576ed19198f9ea2393443c959b040c63e002
+    repeats: 1
+  dev-noise11:                    # noise floor: 1 task per repository from dev-v1; together with the 1 run from dev-v1, 3 runs in total
+    path: eval/tasksets/dev-noise11-v1.json
+    sha256: 87fa0302a4fe753cf1a679c4f298618fbd723a39084aa1be8b5488be3e94c406
+    repeats: 2                    # repeats is recorded only, not checked
+    note: 11 tasks with difficulty 5/5/1 (<15 min / 15 min-1 hour / 1-4 hours), easier than the full dev-v1 set at 10/19/1; the noise floor only represents these 11 tasks

@@ -1,15 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { groupAlive, killGroup, spawnRunner, type EngineClient, type RunnerProcess } from "../../packages/engine-client/src/index.js";
+import { groupAlive, killGroup, spawnRunner, STOP_TIMEOUT_MS, type EngineClient, type RunnerProcess } from "../../packages/engine-client/src/index.js";
+import { CLEANUP_LIMIT_MS } from "../../packages/engine-runner/src/core-engine.js";
 import { parseRunnerMessage, type ProtocolError, type RunnerMessage, type SequencedEvent, type StartTask } from "../../packages/engine-protocol/src/index.js";
 import { fakeModelsJson, startFakeOpenAIServer, TOOL, type FakeOpenAIServer, type ScriptedTurn } from "../helpers/fake-openai-server.js";
 import { fifoReader, fillFifo } from "../helpers/fifo.js";
 
 // Across a real child-process boundary: the 9A CLI launches the runner and the 9B client calls it. Exit evidence uses only exit codes, tool process groups, delayed markers and temp dirs, with no product diagnostic messages
 const MAIN = join(import.meta.dirname, "../../packages/engine-runner/src/main.ts");
+const REPO = join(import.meta.dirname, "../..");
 const TERMINAL = new Set(["run.settled", "run.failed", "run.cancelled"]);
 const TOOL_SLEEP_S = 2;
 
@@ -25,7 +27,7 @@ const T_FIFO = 90_000;
 function setup() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "fp-rp-")));
   const p = (...s: string[]) => join(root, ...s);
-  for (const d of ["model", "work", "sessions", "tmp"]) mkdirSync(p(d));
+  for (const d of ["model", "work", "sessions"]) mkdirSync(p(d));
   const servers: FakeOpenAIServer[] = [];
   const clients: EngineClient[] = [];
   // Process groups force-killed at the end: the runner group (launcher's job); tool groups are a test-only fallback (learned via tool.pid) that a real launcher cannot see (engine.md tool processes)
@@ -34,9 +36,18 @@ function setup() {
   let finished = false;
 
   // Also runs on test failure or timeout: first kill runner and tools by process group and wait for the runner to be reaped, then close the client and fake model server, and delete the temp dir
-  onTestFinished(async () => {
+  const stderrs: (() => string)[] = [];
+
+  onTestFinished(async ({ task }) => {
     finished = true;
     try {
+      // on failure, save the runner debug log and stderr to test-results/ (git-ignored); the temp directory is deleted afterwards
+      if (task.result?.state === "fail") {
+        const out = join(REPO, "test-results", `runner-${new Date().toISOString().replace(/[:.]/g, "-")}.log`);
+        mkdirSync(join(REPO, "test-results"), { recursive: true });
+        const debug = existsSync(p("runner-debug.log")) ? readFileSync(p("runner-debug.log"), "utf8") : "";
+        writeFileSync(out, `# ${task.name}\n# debug log\n${debug}# stderr\n${stderrs.map((e) => e()).join("\n---\n")}\n`);
+      }
       for (const g of groups) killGroup(g);
       await Promise.all(exits);
       await Promise.all(clients.map((c) => c.close()));
@@ -58,11 +69,11 @@ function setup() {
     writeFileSync(p("model/models.json"), JSON.stringify(fakeModelsJson(s.baseUrl)));
     const runner = spawnRunner({
       args: ["--import", "tsx", MAIN, "--port", "0", "--models", p("model/models.json"), "--workdir", p("work"), "--sessions-root", p("sessions"), "--idle-timeout-ms", "10000", ...args],
-      // TMPDIR points at the test root: the engine's scratchDir is created under os.tmpdir(), making cross-process cleanup easy to assert
-      env: { ...process.env, TMPDIR: p("tmp"), ...env },
+      env: { ...process.env, FP_RUNNER_DEBUG_LOG: p("runner-debug.log"), ...env },
       stopTimeoutMs,
     });
     if (runner.pid !== undefined) groups.push(runner.pid);
+    stderrs.push(runner.stderr);
     exits.push(runner.exit);
     const port = await runner.listening;
     return { s, port, runner, exit: runner.exit, err: runner.stderr, listeningAt: performance.now() };
@@ -78,7 +89,6 @@ function setup() {
     return { client, events, errors };
   }
 
-  const scratchLeft = () => readdirSync(p("tmp")).filter((n) => n.startsWith("fp-run-"));
 
   /** The tool never ran: the runner has exited, and if a detached bash had been spawned before exit the touch would finish within milliseconds; wait 500 ms before checking so it cannot appear after the assertion */
   async function neverRan(marker: string) {
@@ -110,7 +120,7 @@ function setup() {
     expect(existsSync(p("work/late.marker"))).toBe(false);
   }
 
-  return { root, p, groups, exits, launch, connect, scratchLeft, neverRan, toolRunning, toolGone };
+  return { root, p, groups, exits, launch, connect, neverRan, toolRunning, toolGone };
 }
 
 const task = (o: Partial<StartTask> = {}): Omit<StartTask, "type" | "requestId"> => ({
@@ -133,8 +143,8 @@ function checkFlow(events: SequencedEvent[]) {
 }
 
 describe.sequential("runner process: normal completion and idle exit", () => {
-  it("normal completion: single run.settled at the end, no events after it, process exits 0 within 5 seconds, scratchDir cleaned up", async () => {
-    const { launch, connect, scratchLeft } = setup();
+  it("normal completion: single run.settled at the end, no events after it, process exits 0 within 5 seconds", async () => {
+    const { launch, connect } = setup();
     const r = await launch([{ kind: "text", chunks: ["Hel", "lo"] }]);
     const { client, events, errors } = await connect(r);
     await client.start(task());
@@ -145,7 +155,6 @@ describe.sequential("runner process: normal completion and idle exit", () => {
     expect(exit.at - endAt).toBeLessThan(5000);
     expect(checkFlow(events)).toEqual(["run.started", "text.delta", "text.delta", "model.request.finished", "message.completed", "run.settled"]);
     expect(errors).toEqual([]);
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("no client: exits 0 after idle timeout", async () => {
@@ -172,7 +181,7 @@ describe.sequential("runner process: normal completion and idle exit", () => {
 
 describe.sequential("runner process: cancel and disconnect", () => {
   it("cancel during slow stream: run.cancelled, model stream not fully read, exits 0", async () => {
-    const { launch, connect, scratchLeft } = setup();
+    const { launch, connect } = setup();
     const r = await launch(SLOW_TEXT);
     const { client, events } = await connect(r);
     client.onEvent((e) => {
@@ -184,11 +193,10 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(checkFlow(events).at(-1)).toBe("run.cancelled");
     expect(events.filter((e) => e.type === "text.delta").length).toBeLessThan(20);
     expect((await r.exit).code).toBe(0);
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("disconnect during slow stream: client wait rejects (no fabricated run.cancelled), runner cancels and exits 0", async () => {
-    const { launch, connect, scratchLeft } = setup();
+    const { launch, connect } = setup();
     const r = await launch(SLOW_TEXT);
     const { client, events } = await connect(r);
     let closedAt = 0;
@@ -203,11 +211,10 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(exit.code).toBe(0);
     expect(exit.at - closedAt).toBeLessThan(DISCONNECT_EXIT_MS);
     expect(r.s.stats.writes).toBeLessThan(20); // Writing all 20 text chunks takes at least 22 writes
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("cancel while tool runs: run.cancelled, tool process group terminated, delayed marker never appears, exits 0", async () => {
-    const { launch, connect, scratchLeft, toolRunning, toolGone } = setup();
+    const { launch, connect, toolRunning, toolGone } = setup();
     const r = await launch(SLOW_TOOL);
     const { client, events } = await connect(r);
     client.onIntercept(allow);
@@ -218,11 +225,10 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(checkFlow(events).at(-1)).toBe("run.cancelled");
     expect((await r.exit).code).toBe(0);
     await toolGone(tool);
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("disconnect while tool runs: runner cancels and exits 0, tool process group terminated, delayed marker never appears", async () => {
-    const { launch, connect, scratchLeft, toolRunning, toolGone } = setup();
+    const { launch, connect, toolRunning, toolGone } = setup();
     const r = await launch(SLOW_TOOL);
     const { client } = await connect(r);
     client.onIntercept(allow);
@@ -232,15 +238,15 @@ describe.sequential("runner process: cancel and disconnect", () => {
     await client.close();
     await expect(client.waitForEnd()).rejects.toThrow(/closed/);
     const exit = await r.exit;
+    // check first that the tool was really killed, then the timing: on failure this distinguishes "tool not killed, runner waited for it to finish" from "runner merely stalled"
+    await toolGone(tool);
     expect(exit.code).toBe(0);
     expect(exit.at - closedAt).toBeLessThan(DISCONNECT_EXIT_MS);
     expect(exit.at).toBeLessThan(tool.at + TOOL_SLEEP_S * 1000); // Did not wait for the tool to finish naturally
-    await toolGone(tool);
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("repeated cancel while awaiting decision: single run.cancelled, no protocol error, tool does not run, exits 0", async () => {
-    const { launch, connect, scratchLeft, neverRan } = setup();
+    const { launch, connect, neverRan } = setup();
     const r = await launch(TOOL("touch never.marker"));
     const { client, events, errors } = await connect(r);
     client.onIntercept(() => {
@@ -255,11 +261,10 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(errors).toEqual([]);
     await neverRan("never.marker");
     expect(r.s.requests.length).toBe(1);
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("disconnect while awaiting decision: exits 0, tool does not run", async () => {
-    const { launch, connect, scratchLeft, neverRan } = setup();
+    const { launch, connect, neverRan } = setup();
     const r = await launch(TOOL("touch never.marker"));
     const { client } = await connect(r);
     let closedAt = 0;
@@ -271,11 +276,10 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(exit.at - closedAt).toBeLessThan(DISCONNECT_EXIT_MS);
     await neverRan("never.marker");
     expect(r.s.requests.length).toBe(1);
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("cancel while awaiting confirmation: run.cancelled, tool does not run, exits 0", async () => {
-    const { launch, connect, scratchLeft, neverRan } = setup();
+    const { launch, connect, neverRan } = setup();
     const r = await launch(TOOL("touch never.marker"));
     const { client, events } = await connect(r);
     client.onIntercept(confirm);
@@ -285,11 +289,10 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(checkFlow(events).at(-1)).toBe("run.cancelled");
     expect((await r.exit).code).toBe(0);
     await neverRan("never.marker");
-    expect(scratchLeft()).toEqual([]);
   }, T);
 
   it("disconnect while awaiting confirmation: exits 0, tool does not run", async () => {
-    const { launch, connect, scratchLeft, neverRan } = setup();
+    const { launch, connect, neverRan } = setup();
     const r = await launch(TOOL("touch never.marker"));
     const { client } = await connect(r);
     client.onIntercept(confirm);
@@ -301,7 +304,6 @@ describe.sequential("runner process: cancel and disconnect", () => {
     expect(exit.code).toBe(0);
     expect(exit.at - closedAt).toBeLessThan(DISCONNECT_EXIT_MS);
     await neverRan("never.marker");
-    expect(scratchLeft()).toEqual([]);
   }, T);
 });
 
@@ -444,7 +446,7 @@ describe.sequential("runner process: cleanup failure and timeout (fault injectio
     const r = await launch([{ kind: "text", chunks: ["ok"] }], ["--record-pi-events", p("raw.fifo")]);
     const { client } = await connect(r);
     await client.start(task());
-    expect(await client.waitForEnd()).toMatchObject({ type: "run.failed", reason: expect.stringMatching(/cleanup failed: timed out after 5000 ms/) });
+    expect(await client.waitForEnd()).toMatchObject({ type: "run.failed", reason: expect.stringContaining(`cleanup failed: timed out after ${CLEANUP_LIMIT_MS} ms`) });
     // A blocked syscall makes process.exit hang while reclaiming the libuv thread pool: keep draining the pipe to unblock it so the runner's own exit code can be observed.
     // Keep the read end open until the runner exits: closing it would turn writes into EPIPE, which is not the path this test observes
     const buf = Buffer.alloc(65536);
@@ -474,14 +476,14 @@ describe.sequential("runner process: cleanup failure and timeout (fault injectio
       const tool = await toolRunning();
       const t0 = performance.now();
       r.runner.cancel();
-      expect(await client.waitForEnd()).toMatchObject({ type: "run.failed", reason: expect.stringMatching(/cleanup failed: timed out after 5000 ms/) });
+      expect(await client.waitForEnd()).toMatchObject({ type: "run.failed", reason: expect.stringContaining(`cleanup failed: timed out after ${CLEANUP_LIMIT_MS} ms`) });
       // Cleanup order is session.abort/dispose first, recorder close after: pi ends the tool before the recorder hangs, independent of the launcher (the group kill cannot reach the tool group anyway)
       await toolGone(tool);
       // Launcher stop deadline (engine.md process exit, default 10 seconds, counted from sending cancel): if not exited by then, force-kill the runner's whole process group and treat it as a non-zero exit
       const stopped = await r.runner.stop();
       expect(stopped.forced || stopped.code === 1).toBe(true); // Stuck on exit (force-killed) or exited 1 on its own
-      // External timing: the terminal event arrives after about 5 seconds and stop() is called even later, yet the deadline must still count from the cancel
-      expect(stopped.at - t0).toBeLessThan(10_000 + 1000);
+      // External timing: counting from the terminal event (which arrives at least CLEANUP_LIMIT_MS after the cancel) or the later stop(), the force-kill would be no earlier than STOP_TIMEOUT_MS + CLEANUP_LIMIT_MS; the upper bound is set at its midpoint
+      expect(stopped.at - t0).toBeLessThan(STOP_TIMEOUT_MS + CLEANUP_LIMIT_MS / 2);
       expect(groupAlive(groups[0]!)).toBe(false);
     } finally {
       closeSync(fd);
@@ -491,41 +493,34 @@ describe.sequential("runner process: cleanup failure and timeout (fault injectio
 
 const toolNames = (req: unknown) => (req as { tools?: { function: { name: string } }[] }).tools?.map((t) => t.function.name);
 const sysPrompt = (req: unknown) => String((req as { messages: { role: string; content: unknown }[] }).messages.find((m) => m.role === "system")?.content);
-const section = (text: string, name: string) => new RegExp(`<${name}>\\n([\\s\\S]*?)\\n</${name}>`).exec(text)?.[1];
-const toolMessages = (req: unknown) => (req as { messages: { role: string; content: unknown }[] }).messages.filter((m) => m.role === "tool").map((m) => String(m.content));
 
-describe.sequential("runner process: active tools --tools and offline (engine.md active tools, external programs and offline)", () => {
-  it("no --tools: keeps pi defaults read/bash/edit/write", async () => {
+describe.sequential("runner process: active tools --tools and thinking level (engine.md active tools, thinking level)", () => {
+  it("no --tools: all tools in the active tool list", async () => {
     const { launch, connect } = setup();
     const r = await launch([{ kind: "text", chunks: ["ok"] }]);
     const { client } = await connect(r);
     await client.start(task());
     expect(await client.waitForEnd()).toMatchObject({ type: "run.settled" });
-    expect(toolNames(r.s.requests[0])).toEqual(["read", "bash", "edit", "write"]);
+    expect(toolNames(r.s.requests[0])).toEqual(["read", "edit", "write", "bash", "search"]);
     expect((await r.exit).code).toBe(0);
   }, T);
 
-  it("--tools read,grep: request declares only these two tools, system prompt tools/rules sections change accordingly, rules section has no bash rule", async () => {
+  it("--tools bash: request declares only bash; system prompt is the fixed short text (#16) and does not change with the tool list", async () => {
     const { launch, connect } = setup();
-    const r = await launch([{ kind: "text", chunks: ["ok"] }], ["--tools", "read,grep"]);
+    const r = await launch([{ kind: "text", chunks: ["ok"] }], ["--tools", "bash"]);
     const { client } = await connect(r);
     await client.start(task());
     expect(await client.waitForEnd()).toMatchObject({ type: "run.settled" });
-    expect(toolNames(r.s.requests[0])).toEqual(["read", "grep"]);
-    const sys = sysPrompt(r.s.requests[0]);
-    expect(section(sys, "tools")).toMatch(/^- read: .*\n- grep: /);
-    const rules = section(sys, "rules")!;
-    expect(rules).toBeDefined();
-    expect(rules).not.toMatch(/bash/i);
-    expect(rules).toContain("Use read to examine files");
+    expect(toolNames(r.s.requests[0])).toEqual(["bash"]);
+    expect(sysPrompt(r.s.requests[0])).toMatch(/^You are a coding agent working in the repository at .*\nUse the tools to inspect and change files; run commands with bash\. Read before you edit\.\nWhen the task is done, reply with a short summary of what you changed\.$/);
     expect((await r.exit).code).toBe(0);
   }, T);
 
-  it.each(["", "nope", "read,nope", "read,", "read,*", "*", "+read", "-bash", "mcp__x", "READ"])("--tools %j: does not listen, exits non-zero, stderr explains why", async (tools) => {
+  it.each(["", "nope", "grep", "bash,grep", "bash,", "bash,*", "*", "+bash", "-bash", "mcp__x", "BASH"])("--tools %j: does not listen, exits non-zero, stderr explains why", async (tools) => {
     const { p, groups, exits } = setup();
     const runner = spawnRunner({
       args: ["--import", "tsx", MAIN, "--port", "0", "--models", p("model/models.json"), "--workdir", p("work"), "--sessions-root", p("sessions"), `--tools=${tools}`], // = form: parseArgs will not treat -bash as an option
-      env: { ...process.env, TMPDIR: p("tmp") },
+      env: process.env,
     });
     if (runner.pid !== undefined) groups.push(runner.pid);
     exits.push(runner.exit);
@@ -535,7 +530,7 @@ describe.sequential("runner process: active tools --tools and offline (engine.md
   }, T);
 
   // Thinking level (engine.md thinking level): the model entry needs reasoning:true plus qwen compat, otherwise pi downgrades the level to off and pass-through cannot be tested
-  it("--thinking low passes through as the pi session thinking level; off when not given", async () => {
+  it("--thinking low passes through as core's thinking level; off when not given", async () => {
     const { p, launch, connect } = setup();
     for (const [args, on] of [[["--thinking", "low"], true], [[], false]] as const) {
       const r = await launch([{ kind: "text", chunks: ["ok"] }], [...args]);
@@ -555,7 +550,7 @@ describe.sequential("runner process: active tools --tools and offline (engine.md
     const { p, groups, exits } = setup();
     const runner = spawnRunner({
       args: ["--import", "tsx", MAIN, "--port", "0", "--models", p("model/models.json"), "--workdir", p("work"), "--sessions-root", p("sessions"), `--thinking=${level}`],
-      env: { ...process.env, TMPDIR: p("tmp") },
+      env: process.env,
     });
     if (runner.pid !== undefined) groups.push(runner.pid);
     exits.push(runner.exit);
@@ -563,26 +558,7 @@ describe.sequential("runner process: active tools --tools and offline (engine.md
     expect((await runner.exit).code).not.toBe(0);
     expect(runner.stderr()).toMatch(/^runner: --thinking /m);
   }, T);
-
-  // PATH is an empty dir (Linux distros often have rg in /usr/bin, so dropping /opt/homebrew cannot simulate a missing rg); the runner is started via process.execPath, not by finding node on PATH.
-  // HOME and PI_CODING_AGENT_DIR point at empty dirs: if pi downloaded anything it would be written under the agent dir's bin
-  it("without rg, grep returns an error result, no download, nothing written to HOME/.pi", async () => {
-    const { p, launch, connect } = setup();
-    for (const d of ["bin", "home", "agent"]) mkdirSync(p(d));
-    const r = await launch(
-      [{ kind: "toolCall", name: "grep", args: { pattern: "x" }, id: "g1" }, { kind: "text", chunks: ["done"] }],
-      ["--tools", "read,grep"],
-      { PATH: p("bin"), HOME: p("home"), PI_CODING_AGENT_DIR: p("agent") },
-    );
-    const { client } = await connect(r);
-    client.onIntercept(allow);
-    await client.start(task());
-    expect(await client.waitForEnd()).toMatchObject({ type: "run.settled" });
-    expect(toolMessages(r.s.requests[1])).toEqual([expect.stringMatching(/ripgrep \(rg\) is not available/)]);
-    expect(readdirSync(p("home"))).toEqual([]);
-    expect(readdirSync(p("agent"))).toEqual([]);
-    expect((await r.exit).code).toBe(0);
-  }, T);
+  // T24-2: the former "without rg, grep returns an error result" case was removed together with pi's built-in grep; the search tool's requirements on external programs are redefined in T24-5 (engine.md external programs and offline)
 });
 
 describe.sequential("launcher: stop deadline counts only from exit signals (engine.md process exit)", () => {

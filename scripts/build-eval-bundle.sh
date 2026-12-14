@@ -84,7 +84,8 @@ pnpm --filter @forgepilot/engine-client deploy --legacy --prod "$STAGE/app/clien
 
 COMMIT="$(git rev-parse HEAD)"
 git diff --quiet HEAD -- && [ -z "$(git ls-files --others --exclude-standard)" ] || COMMIT="$COMMIT-dirty"
-PI_VER="$(node -p 'require("./packages/engine-runner/node_modules/@earendil-works/pi-coding-agent/package.json").version')"
+# From T24-2 on the runner uses pi-agent-core (pi-coding-agent is no longer a runner dependency); the label still says pi@, and eval/tests/test_bundle.py checks against it
+PI_VER="$(node -p 'require("./packages/engine-runner/node_modules/@earendil-works/pi-agent-core/package.json").version')"
 echo "$COMMIT pi@$PI_VER node@$NODE_VER" > "$STAGE/VERSION"
 
 rm -rf "$OUT"

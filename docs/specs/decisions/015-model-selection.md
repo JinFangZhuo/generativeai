@@ -1,6 +1,6 @@
 # 015: Model selection
 
-- **Status**: Confirmed; the way the main model is selected, the channel for calling Kimi, and the version-pinning convention for APIs have been superseded by 017 (2026-11-25)
+- **Status**: Confirmed; the way the main model is selected, the channel for calling Kimi, and the version-pinning convention for APIs have been superseded by 017 (2026-11-25); the "Local small model / fine-tuning target" row has been paused by 022 (2026-11-30)
 - **Date**: 2026-11-09
 - **Related**: proposal.md Section 5 (models, hardware), R9, S8 / design.md 3.11, 3.12 / tasks.md T1, T2, T13
 

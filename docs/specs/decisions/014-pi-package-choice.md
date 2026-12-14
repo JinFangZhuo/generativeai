@@ -1,6 +1,6 @@
 # 014: Use pi-coding-agent for the engine and pi-ai for non-agent model calls
 
-- **Status**: Confirmed
+- **Status**: Superseded by 018 (the engine now connects to pi-agent-core; "pi-ai for non-agent model calls" stays unchanged)
 - **Date**: 2026-11-09
 - **Related**: 001 / design.md Section 2 / tasks.md T1, T6
 

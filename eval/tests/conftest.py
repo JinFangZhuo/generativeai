@@ -9,6 +9,12 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 
+# eval/configs/qwen3.6.yaml still uses pi tool names, and the runner after T24 rejects --tools; once fixed, strict makes these cases report XPASS as a reminder to remove the marker
+XFAIL_T24_13 = pytest.mark.xfail(
+    strict=True,
+    reason="T24 open item #13: tools in qwen3.6.yaml are still pi tool names (grep/find/ls), which the runner rejects; remove once T24-S switches to the core config",
+)
+
 ARCH = {"x86_64": "linux-x64", "amd64": "linux-x64", "aarch64": "linux-arm64", "arm64": "linux-arm64"}[
     platform.machine().lower()
 ]

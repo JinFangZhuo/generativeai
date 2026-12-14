@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import REPO
+from conftest import REPO, XFAIL_T24_13
 from forgepilot_eval import sandbox
 from forgepilot_eval.config import config_hash, load_config
 from forgepilot_eval.engine_client import RunResult
@@ -233,6 +233,7 @@ def events(d: Path) -> list[dict]:
     return [json.loads(l) for l in (d / "events.jsonl").read_text().splitlines()]
 
 
+@XFAIL_T24_13
 def test_settled_run_writes_patch_and_record(stack):
     rec, d, reqs = stack(tool("echo fix > new_file.py"))
     assert rec.failure_type == "none", rec.failure_reason
@@ -259,6 +260,7 @@ def test_settled_run_writes_patch_and_record(stack):
     assert sorted(p.name for p in d.iterdir()) == ["events.jsonl", "fp-out", "patch.diff", "record.json"]
 
 
+@XFAIL_T24_13
 def test_symlink_in_mount_not_followed_by_host_writes(stack, tmp_path):
     """The container places symlinks in /fp-out pointing outside the mount: the host's writes of patch.diff and
     record.json don't follow them (I2)."""
@@ -271,6 +273,7 @@ def test_symlink_in_mount_not_followed_by_host_writes(stack, tmp_path):
     assert (d / "fp-out" / "patch.diff").is_symlink()  # the links really were created, just inside the mount
 
 
+@XFAIL_T24_13
 def test_dangerous_command_blocked(stack):
     rec, d, _ = stack(tool("curl x"))
     finished = [e for e in events(d) if e["type"] == "tool.finished"]
@@ -284,12 +287,14 @@ def budget_turns():
     return calls + [{"kind": "text", "chunks": ["done"]}]
 
 
+@XFAIL_T24_13
 def test_tool_budget_keeps_partial_patch(stack):
     rec, d, _ = stack(budget_turns(), max_tool_calls=1)
     assert rec.failure_type == "tool_budget", rec.failure_reason
     assert "f0.py" in (d / "patch.diff").read_text()  # patches are extracted for everything except infra_error, kept for diagnosis
 
 
+@XFAIL_T24_13
 def test_patch_failure_keeps_failure_type(stack, monkeypatch):
     def boom(*a):
         raise RuntimeError("git diff failed")
@@ -300,6 +305,7 @@ def test_patch_failure_keeps_failure_type(stack, monkeypatch):
     assert (d / "patch.diff").read_text() == ""
 
 
+@XFAIL_T24_13
 def test_timeout(stack):
     t = time.monotonic()
     rec, _, _ = stack([{"kind": "text", "chunks": ["a", "b"], "chunkDelayMs": 60_000}], task_timeout_s=2)
@@ -307,6 +313,7 @@ def test_timeout(stack):
     assert time.monotonic() - t < 60
 
 
+@XFAIL_T24_13
 def test_rate_limited(stack):
     rec, d, reqs = stack([{"kind": "error", "status": 429, "body": {"error": {"message": "rate limit"}}}] * 6)
     assert rec.failure_type == "rate_limited", rec.failure_reason
@@ -320,6 +327,7 @@ def last_error(d: Path) -> str | None:
 
 
 @pytest.mark.parametrize("status", [500, 503])
+@XFAIL_T24_13
 def test_upstream_5xx_is_infra_error(stack, status):
     rec, d, reqs = stack([{"kind": "error", "status": status, "body": {"error": {"message": "upstream boom"}}}] * 6)
     assert events(d)[-1]["type"] == "run.failed"
@@ -345,6 +353,7 @@ def test_proxy_not_connectable_is_infra_error(stack, monkeypatch, attr, value):
     assert rec.failure_type == "infra_error", (rec.failure_type, last_error(d))
 
 
+@XFAIL_T24_13
 def test_provider_403_raises_and_keeps_record(stack):
     body = {"error": {"message": "Free quota exhausted. Please upgrade.", "type": "AllocationQuota.FreeTierOnly"}}
     err, d, reqs = stack([{"kind": "error", "status": 403, "body": body}] * 3)
@@ -354,6 +363,7 @@ def test_provider_403_raises_and_keeps_record(stack):
     assert record["failure_type"] == "infra_error" and "ProviderAccessError" in record["failure_reason"]
 
 
+@XFAIL_T24_13
 def test_client_error_stays_run_failed(stack):
     """The model service rejects the request with 4xx (not a service error): still run_failed; 264292 in the error
     message does not count as 429."""

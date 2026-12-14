@@ -3,42 +3,56 @@
 > Responsibility: step-level work items, dependencies, acceptance criteria, and completion status. Acceptance criteria are defined only in this file; other documents only reference them.
 > Status: `[ ]` not started   `[~]` in progress   `[x]` done (may be marked only after the author agrees)
 > When each task starts, use writing-plans to break it into small tasks of about one hour each and write them into `docs/plans/`.
+> On 2026-11-28, T24-T32 (the 12.15 MVP) were added per `decisions/018`; affected old tasks gain a "Status" line, and their body text and acceptance criteria are unchanged.
 > On 2026-11-08 this was rewritten per "TypeScript as the main language" (`decisions/003`), the orchestration layer (`decisions/004`), the unified engine interface and 2×2 (`decisions/005`), and the first fine-tuning target (`decisions/006`). The old version is in git history.
 
 ## Progress overview
 
 | ID | Task | Depends on | Status | Completion date | Notes |
 |---|---|---|---|---|---|
-| T1 | Integrate pi and the local model | None | [x] | 2026-11-25 | Acceptance 1-11 passed; walkthrough self-test 5/5; M3 and M5 become the first thing when T2 starts |
-| T2 | Evaluation framework v1 and baseline | T1 | [ ] | | The task source must be decided before starting |
-| T3 | Permissions, confirmation, and auditing | T2 | [ ] | | |
-| T4 | Multi-user session service v1 | T3 | [ ] | | |
-| T5 | Per-session sandbox | T4 | [ ] | | Milestone v0.5: apply for the winter-break internship at the end of November |
-| T6 | Orchestration layer: ticket understanding and routing | T5, T8 | [ ] | | |
-| T7 | Retrieval service: per-project retrieval implementation selection | T5 | [ ] | | |
-| T8 | Unified login and approval workflow | T4 | [ ] | | |
-| T9 | Workbench: task mode | T6, T8, T23 | [ ] | | |
-| T10 | Workbench: chat mode | T9, T7 | [ ] | | |
-| T11 | Workbench: review mode | T9 | [ ] | | |
-| T12 | Claude Code adapter and 2×2 evaluation | T6, T7 | [ ] | | |
-| T13 | Local deployment and fine-tuning: small ticket-understanding model | T6 | [ ] | | The data source must be decided before starting |
-| T14 | Concurrency and reliability | T4, T5, T6 | [ ] | | |
-| T15 | Sub-agents | T3, T5 | [ ] | | |
-| T16 | Skill distribution and permissions | T3, T4 | [ ] | | |
-| T17 | Observability | T4, T6, T9 | [ ] | | |
-| T18 | Long-term memory v1 | T3, T4, T5, T8 | [ ] | | |
-| T19 | Long-term memory v2 | T18, T7, T14 | [ ] | | |
-| T20 | Long-term memory v3 | T19 | [ ] | | |
-| T21 | Self-improvement loop (RSI) | T2, T6, T7, T8, T9, T16, T19, T23 | [ ] | | |
-| T22 | Wrap-up | T1-T21, T23 | [ ] | | Milestone v1.0; K8s is conditional, see T22 |
-| T23 | Orchestration layer: bug repair loop | T6 | [ ] | | Added 2026-11-21 (016); numbering is not shifted, recommended order is after T6 and before T9 |
+| T1 | Integrate pi and the local model | None | [~] | 2026-11-25 | On 2026-11-29 T24 started, so changed to [~] per T24 acceptance 3; original: acceptance 1-11 passed; walkthrough self-test 5/5; M3 and M5 become the first thing when T2 starts; the code is reworked by T24: changed to [~] when T24 starts, and all T1 acceptance items are re-run at T24 acceptance (author, 2026-11-28) |
+| T2 | Evaluation framework v1 and baseline | T1 | [x] | 2026-11-29 | Author, 2026-11-29: "mark T2 done"; acceptance 6 is instead satisfied by T28's core-version baseline (020); the pi baseline is no longer run |
+| T3 | Permissions, confirmation, and auditing | T2 | [ ] | | Rewritten, see 018: interception, confirmation, and auditing are taken over by T24 and T26 |
+| T4 | Multi-user session service v1 | T3 | [ ] | | Postponed, see 018: the MVP is single-user; storage is taken over by T25 and the web service by T26 |
+| T5 | Per-session sandbox | T4 | [ ] | | Rewritten, see 018: the per-task container is taken over by T26; the original milestone v0.5 (apply for the winter-break internship at the end of November) is replaced by the 12.15 MVP |
+| T6 | Orchestration layer: ticket understanding and routing | T5, T8 | [ ] | | Postponed, see 018: the MVP version of ticket structuring is in T27; `access_request` approval is cancelled; the local small model is paused (022), and the model is re-selected before starting |
+| T7 | Retrieval service: per-project retrieval implementation selection | T5 | [ ] | | Rewritten, see 018: only the `Retriever` interface is kept (T24), and Cordis is not used |
+| T8 | Unified login and approval workflow | T4 | [ ] | | Rewritten, see 018: approval is cancelled; login is postponed to the multi-user phase |
+| T9 | Workbench: task mode | T6, T8, T23 | [ ] | | Rewritten, see 018: the MVP is taken over by T26 and T27 |
+| T10 | Workbench: chat mode | T9, T7 | [ ] | | Rewritten, see 018: single-repository Q&A is taken over by T32; cross-repository is postponed |
+| T11 | Workbench: review mode | T9 | [ ] | | Postponed, see 018: the MVP does only T27's review page with evidence |
+| T12 | Claude Code adapter and 2×2 evaluation | T6, T7 | [ ] | | Rewritten, see 020: the Claude Code adapter is merged into T28; 2×2 is still postponed |
+| T13 | Local deployment and fine-tuning: small ticket-understanding model | T6 | [ ] | | Postponed, see 018 decision 12; the data source must be decided before starting; the local small model is paused (022), and the model is re-selected before starting |
+| T14 | Concurrency and reliability | T4, T5, T6 | [ ] | | Postponed, see 018: multi-user phase |
+| T15 | Sub-agents | T3, T5 | [ ] | | Not in the 12.15 MVP (018 decision 13); its dependency T3 has been rewritten, so re-check before starting |
+| T16 | Skill distribution and permissions | T3, T4 | [ ] | | Rewritten, see 018: skills go through a git repository and PRs; loading is taken over by T29 |
+| T17 | Observability | T4, T6, T9 | [ ] | | Not in the 12.15 MVP (018 decision 13) |
+| T18 | Long-term memory v1 | T3, T4, T5, T8 | [ ] | | Rewritten, see 018: the MVP long-term memory version is taken over by T30 |
+| T19 | Long-term memory v2 | T18, T7, T14 | [ ] | | Postponed, see 018; the local small model is paused (022), and the model is re-selected before starting |
+| T20 | Long-term memory v3 | T19 | [ ] | | Postponed, see 018; the local small model is paused (022), and the model is re-selected before starting |
+| T21 | Self-improvement loop (RSI) | T2, T6, T7, T8, T9, T16, T19, T23 | [ ] | | Rewritten, see 018: the MVP self-improvement version (Trace2Skill) is taken over by T29 |
+| T22 | Wrap-up | T1-T21, T23 | [ ] | | Milestone v1.0; K8s is conditional, see T22; dependencies and milestones to be re-checked against 018 |
+| T23 | Orchestration layer: bug repair loop | T6 | [ ] | | Added 2026-11-21 (016); numbering is not shifted, recommended order is after T6 and before T9; rewritten, see 018: the MVP subset is taken over by T27, and the formal evaluation (continuation run) by T28 |
+| T24 | Engine switched to pi-agent-core: interjection, tools, and context compression | T1 | [~] | | Added 2026-11-28 (018); MVP priority 1; the interjection spike in item 1 is a blocker; 2026-11-29 021: tools are implemented to the minimum requirements of acceptance 4 and are not a research focus; the server session is moved to after T24-5 (full tool set, no compression) |
+| T25 | Session and task storage: JSONL and SQLite index | T24 | [ ] | | Added by 018; MVP priority 1 |
+| T26 | MVP web service: single user, interjection, dangerous-operation confirmation, and per-task sandbox | T24, T25 | [ ] | | Added by 018; prerequisite of MVP priority 2 |
+| T27 | Task mode MVP: ticket structuring, repair loop, and review page with evidence | T26 | [ ] | | Added by 018; MVP priority 2 |
+| T28 | Control baseline and paired comparison: pi-agent-core version vs Claude Code (same model), including repair loop continuation run | T2, T24, T25, T27 | [ ] | | Added by 018; on 2026-11-29 the control group was changed to Claude Code by 020; MVP priority 3 |
+| T29 | Self-improvement version: Trace2Skill and the experience experiment set | T2, T24, T25 | [ ] | | Added by 018; MVP priority 4 |
+| T30 | Long-term memory version | T25, T29 | [ ] | | Added by 018; MVP priority 5 |
+| T31 | Three-group comparison experiment | T29, T30 | [ ] | | Added by 018; MVP priority 6 |
+| T32 | Chat mode: single-repository code Q&A and Q&A evaluation set | T24, T26 | [ ] | | Added by 018; MVP priority 7 |
+| T33 | Cross-repository bug fixing in task mode: locate across repositories, change only one repository | T24, T26, T27 | [ ] | | Added 2026-11-29 (019); in the MVP placed after T28 and before T29 |
 
 - **Proceed by dependency, not strictly by number**: do only one task at a time whose prerequisites are satisfied, and move to the next only after passing the wrap-up gate and obtaining the author's agreement.
+- **Exception during the 12.15 MVP: parallel work is allowed** (author, 2026-11-28: "You can run things in parallel. While working, tell me which of the remaining workstreams you think can run in parallel and give your reasons, and then they can run in parallel"). Method: while making progress, the AI proposes which tasks can proceed at the same time and states the reasons (prerequisites are satisfied, the change scopes and shared resources do not conflict, and their acceptance does not depend on each other); after reporting to the author they can run in parallel. Each task still passes its own wrap-up gate, and integration verification is done together at the end.
 - Recommended order:
-  - Before the end of November (v0.5): T1 → T2 → T3 → T4 → T5.
-  - After that: T8 → T6 → T23 → T7 → T9 → T10 → T11 → T12 → T13. Note that T8 (unified login and approval) must come before T6 (orchestration layer), because T6 depends on the approval workflow; T23 (repair loop) follows T6 immediately, and T9 depends on it.
-  - After that: T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21 → T22; the order among T14-T21 may be adjusted by the author, but dependencies must be satisfied (for example T19 depends on T14, and T21 depends on T16, T19, and T23).
-- **Numbering note**: T23 is a task added on 2026-11-21. Numbering is not shifted because decision records are append-only and existing records already reference T7-T21.
+  - **12.15 MVP** (from 2026-11-28, `decisions/018` decision 13): T24 → T25 → T26 → T27 → T28 → T33 → T29 → T30 → T31 → T32. Correspondence with 018's priorities: T24 and T25 are item 1; T26 and T27 are item 2 (T26 is its prerequisite); T2's baseline plus T28 are item 3; T33 is inserted after item 3 by 019 (2026-11-29); T29, T30, T31, and T32 are items 4-7 in order. **When behind schedule, cut from the end backward and tell the author in advance.**
+  - T24 item 1 (the interjection spike) is a blocker and is done first; if it does not pass, stop and report.
+  - ~~T2's baseline (acceptance 6) is T28's control group and must be completed before T28.~~ (Cancelled on 2026-11-29 by 020: the control group is changed to Claude Code and the pi baseline is no longer run; server runs are paused until after T24-2, when the core version runs the probe, baseline, and noise floor in one session.)
+  - After the MVP: reschedule by dependency among the old tasks marked "postponed / rewritten"; before starting, first rewrite their body text and dependencies per 018, without carrying over the old dependencies.
+- **Numbering note (supplemented 2026-11-29)**: T33 is added per 019 and likewise neither shifts numbering nor reuses old numbers.
+- **Numbering note**: T23 is a task added on 2026-11-21. Numbering is not shifted because decision records are append-only and existing records already reference T7-T21. T24-T32 are tasks added on 2026-11-28 per 018, and likewise neither shift numbering nor reuse old numbers; old tasks postponed or rewritten by 018 keep their body text, with the status noted under the heading.
 
 ---
 
@@ -52,8 +66,8 @@
 - **Acceptance criteria**:
   1. The unified engine interface is written into `contracts/engine.md`, defined as a language-independent cross-process protocol (such as JSON messages over WebSocket or HTTP+SSE); this task provides a TypeScript client (the Python client is in T2). It includes at least: starting a task (parameters include the session ID, the session file reference needed for resumption, and the list of context files provided by the caller), receiving streaming events, interception before tool execution, confirmation requests, and cancellation. The **decision maker for interception is configurable**: call back to the caller (used by evaluation and tests), or have an extension inside the runner ask the policy service directly (used by the product, T3). Before designing, consult the Claude Agent SDK documentation and design to the capabilities common to both; differences are written into the contract. The pi adapter implements this interface, can send one task, receive streaming events, and correctly determine that the task has ended (it does not end early while pi will still continue).
   2. pi events are converted into this project's event protocol; the protocol is written into `contracts/agent-events.md`, including the mapping to pi events and the sequence number rules. The conversion logic has unit tests (using recorded pi events, without calling a real model).
-  3. pi completes a task through configuration using the API version of one Qwen primary model candidate (the other candidate is connected and compared in T2); also try to complete one task with a small Qwen model deployed via Ollama on the Mac, and record the result honestly; if the small model cannot complete it, that is not a blocker; switching between API and local changes only configuration, not code. Verify before starting: which platform offers an API for the candidate models (Alibaba Cloud Bailian, SiliconFlow, etc.), the prices, whether tool calling works correctly when called through pi, and each model's training cutoff date; write the results into the implementation notes, and pin the model versions.
-  4. On the small repository in `tests/fixtures/`, for 5 questions of the form "where is a certain function called": the API version of the Qwen primary model candidate answers all correctly; record the local small model's results honestly. Both go into the implementation notes.
+  3. pi completes a task through configuration using the API version of one Qwen primary model candidate (the other candidate is connected and compared in T2); ~~also try to complete one task with a small Qwen model deployed via Ollama on the Mac, and record the result honestly; if the small model cannot complete it, that is not a blocker; switching between API and local changes only configuration, not code.~~ (Deleted on 2026-11-30 by 022: the local small model is paused; "switching between API and local changes only configuration" is verified by T13 instead. Author, 2026-11-30: "No more connecting local models through ollama"; "Don't use any of them for now"; "022 confirmed, change the specs per the draft") Verify before starting: which platform offers an API for the candidate models (Alibaba Cloud Bailian, SiliconFlow, etc.), the prices, whether tool calling works correctly when called through pi, and each model's training cutoff date; write the results into the implementation notes, and pin the model versions.
+  4. On the small repository in `tests/fixtures/`, for 5 questions of the form "where is a certain function called": the API version of the Qwen primary model candidate answers all correctly; ~~record the local small model's results honestly. Both go into the implementation notes.~~ (The small model part deleted on 2026-11-30 by 022) The results go into the implementation notes.
   5. A running task can be cancelled, and the engine instance is cleaned up correctly (test).
   6. pi is brought in as a version-pinned dependency, without modifying or forking its source (S3).
   7. Turn off pi's automatic discovery of `AGENTS.md`; instead the platform reads `AGENTS.md` from the protected branch on which the task branch is based and provides it through `resourceLoader`; modifying `AGENTS.md` on the task branch does not change the rules pi receives (test).
@@ -62,7 +76,7 @@
   10. `AGENTS.md` is read by the caller and passed to the runner as context files in the startup parameters (with the source repository noted, multiple supported), and provided to pi through `resourceLoader`; the runner itself does not read rules from git references inside the sandbox (test: modifying `AGENTS.md` on a local branch inside the sandbox does not change the rules pi receives). In this task the caller reads from local git references; from T5 the platform reads from the protected branch in Gitea.
   11. **Run snapshot**: the `run.started` event reports the engine name and version, the model provider and ID, and the rule files actually injected (repository, path, source commit, sha256); the rule file list is read back by the runner from what the loader actually loaded and is not copied from the startup parameters (test: the hashes match the file contents at the base reference; a tampered `AGENTS.md` on the task branch does not appear in the list). See `decisions/016-repair-loop-and-rsi-refinements.md`.
 - **Whether evaluation is needed**: No. Before T1 there is no agent behavior to compare; the evaluation framework is established in T2; the five-question run in acceptance 4 is used only for acceptance and does not count as a formal evaluation, so item 3 of workflow 3.4 does not apply. That item applies to formal evaluations from T2.
-- **Required environment**: Node.js ≥ 22.19; pi; a local inference tool on the Mac (such as Ollama) and a Qwen model; an external model API key
+- **Required environment**: Node.js ≥ 22.19; pi; ~~a local inference tool on the Mac (such as Ollama) and a Qwen model;~~ (deleted on 2026-11-30 by 022) an external model API key
 - **Plan**: `docs/plans/2026-11-09-T1-pi-integration.md`
 - **Implementation notes**: `docs/reviews/step01-pi-integration.md` (the section at the end, "T1 wrap-up (2026-11-25, appended) - this section prevails", is authoritative)
 
@@ -85,6 +99,11 @@
   9. Formal evaluation can run on a remote x86 Docker host, and the evaluation framework does not need to change because of the running location; a small number of smoke tasks can run on the Mac.
   10. Primary model: use Qwen3.6-35B-A3B (Bailian API) directly, and T2 does not perform primary model selection; Kimi K2.6 is called through Bailian (author decision 2026-11-25, `decisions/017-main-model-without-selection.md`: Qwen3-Coder-Next is unavailable on Bailian, and Moonshot has officially retired K2.6). The local primary model baseline is run later when a GPU is rented in T13.
 - **Whether evaluation is needed**: Yes, it produces the baseline
+- **Status (2026-11-29)**: Author, 2026-11-29: "Mark T2 done, and note on acceptance 6 'instead satisfied by T28's core-version baseline'; the α recomputation follows step 3 of gate G." The control group is changed to Claude Code (`decisions/020`), and the pi-coding-agent baseline is no longer run; `eval/configs/frozen-baseline-v1.yaml` serves only as a record of the pi configuration.
+- **Note (2026-11-28)**: the baseline in acceptance 6 is now the control group of decisions/018 (pi-coding-agent's own Harness); it must be run, for T28's paired comparison; the control group runs with the code as of T2's delivery. After T24 reworks the runner, the evaluation configuration frozen in T2 does not apply to the core version. This task's acceptance criteria are unchanged.
+  - **Baseline freeze** (author, 2026-11-28: "The baseline must be frozen: the pi version, model version, temperature, problem list, and round limit must all be fixed and written into a configuration file, and all control groups from now on use the same one."): before running the baseline, write these five items into one configuration file and commit it with the baseline; all control groups, such as T28 and T31, reference this one file.
+  - **Noise floor and hard-problem probe** (author, 2026-11-29, agreeing: "I agree with 1-4"; "Don't switch benchmarks; do step 1, problem selection, first"): the frozen configuration is in `eval/configs/frozen-baseline-v1.yaml`; the noise floor is 1 problem per repository from dev-v1, 11 problems in total × 2 runs (`eval/tasksets/dev-noise11-v1.json`); in addition, a read-only localization probe is run on 20 hard problems from Verified, to provide traces for T24's failure classification. The execution plan is in `docs/plans/2026-11-29-T2-baseline-and-hard-probe.md`.
+  - **Quote** (author, 2026-11-28: "Quotes must be checked against the total budget: the total budget for your whole project is under 100 USD... so what you report is not 'how much this run costs' but 'how much all the planned evaluations cost together, and what percentage of the budget that is'"): before running the baseline, report the cumulative estimate for all planned evaluations (T2, T24 smoke, T27 smoke, T28, T29, T31, T32) and its percentage of the total budget.
 - **T1 carry-over (the first thing when starting)**: fix T1 overall review M3 - a diagnostic file that cannot be opened is not reported until cleanup, and the tool may already have executed. Handle it per the reproduction test, findings, and the A2+3 plan in "Deferred to T2: M3" of `docs/reviews/step01-pi-integration.md`, changing the contract first (the open deadline) and then the code (author decision 2026-11-25). Also add an anti-drift test for `piResolve` in `scripts/t1-real-run.ts` (following pi 1.5.1 path rules) (overall review M5, must be added before upgrading pi).
 - **Required environment**: Docker; x86 cloud server (formal evaluation, report the estimated spend before renting); model API key; local model; the training cutoff dates of the models used (the baseline strong model is Kimi K2.6, see decisions/015); the evaluation framework uses Python
 - **Plan**:
@@ -92,6 +111,7 @@
 
 ## T3: Permissions, confirmation, and auditing
 
+- **Status**: Rewritten, see decisions/018 (identity and authorization are left to enterprise systems; the retained "dangerous-operation interception + confirmation + auditing" is taken over by T24 (`beforeToolCall`) and T26 (confirmation, auditing); the policy service and authorization chain are postponed, and project policy configuration awaits redesign)
 - **Goal**: add the permission system pi lacks, with policy decisions made outside the engine.
 - **Corresponding requirements**: R5 (MCP tool risk levels), R6
 - **Prerequisites**: T2
@@ -113,6 +133,7 @@
 
 ## T4: Multi-user session service v1
 
+- **Status**: Postponed, see decisions/018 (the MVP is single-user with no login; session storage becomes JSONL + SQLite index, taken over by T25; the web service is taken over by T26; API keys, per-employee authorization, and PostgreSQL are postponed to the multi-user phase)
 - **Goal**: wrap the engine in a multi-user session service.
 - **Corresponding requirements**: R3, R6
 - **Prerequisites**: T3
@@ -134,6 +155,7 @@
 
 ## T5: Per-session sandbox
 
+- **Status**: Rewritten, see decisions/018 (one Docker container per task and the isolation test are taken over by T26; short-lived credential injection and Gitea are postponed; milestone v0.5 is replaced by the 12.15 MVP)
 - **Goal**: every session in the service runs in an isolated environment; and complete the acceptance and delivery of milestone v0.5.
 - **Corresponding requirements**: R4, R6
 - **Prerequisites**: T4
@@ -154,6 +176,7 @@
 
 ## T6: Orchestration layer: ticket understanding and routing
 
+- **Status**: Postponed, see decisions/018 (the MVP version of ticket structuring is taken over by T27, using the primary model, without classification; local small-model understanding and classification routing are postponed; `access_request` approval is cancelled, decision 1)
 - **Goal**: turn tickets into executable tasks and route them within the permission scope by rules.
 - **Corresponding requirements**: R11, R9 (local small model integration)
 - **Prerequisites**: T5, T8
@@ -180,6 +203,7 @@
 
 ## T7: Retrieval service: per-project retrieval implementation selection
 
+- **Status**: Rewritten, see decisions/018 (Cordis is not used; only the `Retriever` interface is kept, with grep as the only implementation, taken over by T24; the MCP retrieval service, multiple implementations, platform-side indexing, and commit history retrieval are postponed)
 - **Goal**: provide code retrieval to the engine as an MCP service, select the retrieval implementation per project, and prepare for large repositories.
 - **Corresponding requirements**: R12, R6
 - **Prerequisites**: T5
@@ -204,6 +228,7 @@
 
 ## T8: Unified login and approval workflow
 
+- **Status**: Rewritten, see decisions/018 (the approval workflow is cancelled; unified login is postponed to the multi-user phase, and is used only to confirm identity, not for authorization)
 - **Goal**: employees log in with a unified account; the platform has a built-in approval workflow.
 - **Corresponding requirements**: R3, R6
 - **Prerequisites**: T4
@@ -223,6 +248,7 @@
 
 ## T9: Workbench: task mode
 
+- **Status**: Rewritten, see decisions/018 (the MVP task mode is taken over by T26 and T27; delivery creates a branch on the local git repository through the "submit PR" interface, taken over by T27; integration with the enterprise code hosting platform is postponed)
 - **Goal**: input a ticket and deliver a PR that can be reviewed.
 - **Corresponding requirements**: R10
 - **Prerequisites**: T6, T8, T23
@@ -241,6 +267,7 @@
 
 ## T10: Workbench: chat mode
 
+- **Status**: Rewritten, see decisions/018 (single-repository code Q&A is taken over by T32; cross-repository read-only access is postponed, decision 8)
 - **Goal**: help understand the project and locate problems through code Q&A.
 - **Corresponding requirements**: R10
 - **Prerequisites**: T9, T7
@@ -259,6 +286,7 @@
 
 ## T11: Workbench: review mode
 
+- **Status**: Postponed, see decisions/018 (the MVP does only the review page with evidence in T27 for this platform's fix results; generating change descriptions for arbitrary PRs is postponed)
 - **Goal**: organize a PR into a change description people can understand quickly.
 - **Corresponding requirements**: R10
 - **Prerequisites**: T9
@@ -276,6 +304,7 @@
 
 ## T12: Claude Code adapter and 2×2 evaluation
 
+- **Status**: Postponed, see decisions/018 (decision 12: the Claude Code control is not in the MVP); rewritten on 2026-11-29 by 020: the Claude Code adapter (connected to the same model, going through the same model proxy, running unattended) is merged into T28, and the 2×2 (with/without the orchestration layer) evaluation is still postponed
 - **Goal**: prove the orchestration layer's value with a 2×2 comparison.
 - **Corresponding requirements**: R1, R2, R11
 - **Prerequisites**: T6, T7
@@ -292,6 +321,7 @@
 
 ## T13: Local deployment and fine-tuning: small ticket-understanding model
 
+- **Status**: Postponed, see decisions/018 (decision 12: small-model fine-tuning is not in the MVP)
 - **Goal**: answer "why use a separate local small model" with evaluation data, and master deployment and fine-tuning.
 - **Corresponding requirements**: R9
 - **Prerequisites**: T6
@@ -311,6 +341,7 @@
 
 ## T14: Concurrency and reliability
 
+- **Status**: Postponed, see decisions/018 (the MVP is single-user; service splitting, task leases, and Redis rate limiting and quotas are postponed to the multi-user phase, 012 revised by 018; "whether it can be safely re-run" still applies)
 - **Goal**: stable and controllable when multiple sessions run at the same time, and tasks can continue after a server crash.
 - **Corresponding requirements**: R3
 - **Prerequisites**: T4, T5, T6
@@ -347,6 +378,7 @@
 
 ## T16: Skill distribution and permissions
 
+- **Status**: Rewritten, see decisions/018 (skills are written as files in a git repository, changes go through PRs, and permissions and versions are provided by the repository; skill loading under core is taken over by T29; distribution per team and per employee is postponed)
 - **Goal**: on top of pi's built-in skill loading mechanism, add the distribution, permissions, versions, and effect evaluation that enterprises need.
 - **Corresponding requirements**: R5, R6
 - **Prerequisites**: T3, T4
@@ -380,6 +412,7 @@
 
 ## T18: Long-term memory v1
 
+- **Status**: Rewritten, see decisions/018 (the MVP long-term memory version is taken over by T30: proposed online, taking effect automatically after program checks, without human review; the approval workflow is cancelled; personal preferences, project trials, and `AGENTS.md` drafts are postponed)
 - **Goal**: employees need not correct the same thing repeatedly, while preventing memory poisoning.
 - **Corresponding requirements**: R13, R6
 - **Prerequisites**: T3, T4, T5, T8
@@ -401,6 +434,7 @@
 
 ## T19: Long-term memory v2
 
+- **Status**: Postponed, see decisions/018 (not in the MVP; the parts involving platform approval and PostgreSQL are to be rewritten per 018)
 - **Goal**: complete the memory types and background extraction, reducing the manual burden.
 - **Corresponding requirements**: R13
 - **Prerequisites**: T18, T7, T14
@@ -421,6 +455,7 @@
 
 ## T20: Long-term memory v3
 
+- **Status**: Postponed, see decisions/018 (not in the MVP; the parts involving platform approval are to be rewritten per 018)
 - **Goal**: keep memory accurate and concise under long-term accumulation.
 - **Corresponding requirements**: R13, R12
 - **Prerequisites**: T19
@@ -439,6 +474,7 @@
 
 ## T21: Self-improvement loop (RSI)
 
+- **Status**: Rewritten, see decisions/018 (the MVP self-improvement version is taken over by T29, using Trace2Skill; proposals go through PRs, not platform approval tickets; the full RSI loop is postponed)
 - **Goal**: automate "evaluate → attribute → improve → verify", so that the system keeps getting better under human gatekeeping (L2 policy autonomy).
 - **Corresponding requirements**: R14
 - **Prerequisites**: T2, T6, T7, T8, T9, T16, T19, T23
@@ -484,6 +520,7 @@
 
 ## T23: Orchestration layer: bug repair loop
 
+- **Status**: Rewritten, see decisions/018 (the MVP subset is taken over by T27; the parts depending on T6 (confirmation waiting and diff scope checking, asking about reproduction conditions, and the "with / without repair loop" evaluation run through the orchestration layer) stay in this task; in the MVP the formal evaluation of the repair loop uses a "continuation run" design instead, taken over by T28)
 - **Goal**: `bug_fix` does not end after "running once"; a rule-based judge decides pass, re-run with feedback, or escalation to a human (the middle loop of loop engineering).
 - **Corresponding requirements**: R15, R11
 - **Prerequisites**: T6 (numbering is not shifted; recommended order is after T6 and before T9)
@@ -499,5 +536,246 @@
   7. The author can explain why the judge is rules rather than a model, what each stop condition guards against, and the division of labor between the repair loop and RSI (016).
 - **Whether evaluation is needed**: Yes
 - **Required environment**: same as T6; the SWE-bench dev set and Docker executor (T2)
+- **Plan**:
+- **Implementation notes**:
+
+---
+
+T24-T32 below are the 12.15 MVP tasks added on 2026-11-28 per `decisions/018-server-deployment-enterprise-identity-agent-core.md`, ordered by the priorities of 018 decision 13; when behind schedule, cut from the end backward.
+
+## T24: Engine switched to pi-agent-core: interjection, tools, and context compression
+
+- **Goal**: assemble the product engine on pi-agent-core: first confirm with a spike that interjection can be wired in, then build in-house tools and context compression, and migrate the runner code in T1 and T2 that is based on pi-coding-agent onto core (018 decisions 6, 9, 11 and "Consequences").
+- **Corresponding requirements**: R1, R4, R6 (dangerous-operation interception), R10 (interjection), R12 (`Retriever` interface)
+- **Prerequisites**: T1
+- **Input**: T1's unified engine interface, event protocol, and runner (`packages/engine-runner`); T2's interception extension and evaluation framework; pi-agent-core, pi-ai, pi-mcp; pi-coding-agent (used only for fallback verification)
+- **Output**: a core-based engine runner; in-house tools (view, exact-replacement edit, bash, search) and the `Retriever` interface; context compression; pi-mcp adaptation; updated `contracts/engine.md` and `contracts/agent-events.md`, and a new `contracts/tools.md`
+- **Acceptance criteria**:
+  1. **Interjection spike (a blocker, the first thing at kickoff, about half a day)**: send a message from a minimal web page that, through the runner, calls `steer()` on core's `Agent`, and confirm that this message enters the agent's context before the next tool call; write an automated test that pins down this behavior (Fake model: the model request of the round containing the first tool call that happens after the interjection already includes this message). If this cannot be done, stop and report, and do not continue with the remaining items.
+  2. **Code rework** (018 "Consequences"): replace `createAgentSession` in engine-runner with directly assembling core's `Agent`; rewrite T2's interception extension as `beforeToolCall`, with the decision maker for interception still configurable per T1 item 1, and the hook itself containing no rule logic; change `convertPiEvent` to work with core's events, update the mapping in `contracts/agent-events.md` accordingly, and switch the conversion unit tests to recorded core events. The unified engine interface is unchanged (annotated by 005): all existing tests of T2's Python client and evaluation framework pass without modification.
+  3. **T1's acceptance holds again on core** (author, 2026-11-28: "When T24 starts, mark T1 as 'in progress', and at T24 acceptance re-run all of T1's acceptance items. Ideally write these acceptance items as automated tests and run them on every change from now on"): when T24 starts, change T1 to `[~]`; at T24 acceptance, re-run all of T1's acceptance items 1-11 (per 022 on 2026-11-30: items 3 and 4 run only the API version of the Qwen primary model). Those that can be automated are written as regression tests and included in the test command run on every change; those that truly cannot be automated (such as items 3 and 4, which need a real local model) are listed in the implementation notes and checked manually. The engine name and version in the run snapshot are reported as pi-agent-core instead. After all pass, T1 goes through wrap-up again per workflow 3.4.
+  4. **Tools**: view (reads by line-number range, with line numbers); exact-replacement edit (the old text must match uniquely; on zero or multiple matches nothing is modified and the reason is returned); write (creates a new file or overwrites a whole file, clearly marking in the result when an existing file is overwritten; author, 2026-11-28: "add write to T24"); bash (runs inside the container, with a timeout, clearly marking when output is truncated); search (called through the `Retriever { search(query): Hit[] }` interface, with grep as the only implementation and no framework introduced, 018 decision 9). The return values of view and search distinguish "complete / partial or truncated / failed" and state what is missing (design 3.13). Each tool has unit tests on the small repository in `tests/fixtures/`, without calling a model. find, ls, and the like are not separate tools; bash is used instead; finding definitions and references stays in T32. Risk levels and "whether it can be safely re-run" are written into `contracts/tools.md`.
+  5. **Context compression** (design 3.15.11): thinking content from earlier rounds is not sent to the model; older tool outputs are replaced with placeholders in the request sent to the model (stating the tool, the call, and how to re-read it), while the original text stays in the session record; task progress (fields decided in the plan) still appears in full in the request after masking; the trigger threshold is written into configuration (unit tests, Fake model, asserting the content of the requests actually sent).
+  6. **pi-mcp adaptation**: MCP tools provided by pi-mcp can be registered into the tool list of core's `Agent` and called, and likewise go through `beforeToolCall` interception (test: using a local test MCP service).
+  7. ~~**Fallback feasibility**~~ (deleted on 2026-11-29 by 020 item 6, confirmed by the author: with no pi control group, there is no comparison that would trigger the fallback; differential tests against pi's tools are kept, using pi only as a reference answer (from 021 on, only the adversarial-sample part and a small number of behavior comparisons are kept). Original text:) (018 "Consequences", proposed by the AI, the author "confirmed all"): use an integration test to verify that the parts exported by pi-coding-agent (such as tool factories like `createReadTool` and compression functions like `compact`) can be handed to core's `Agent` for use, and write the result into the implementation notes. If not feasible, it does not block this task, but must be reported to the author, and T28's fallback is rewritten accordingly.
+  8. **Smoke re-run**: the evaluation configuration frozen in T2 does not work for the core version (018 "Consequences"). Write a new evaluation configuration for the core version, re-run a smoke test once each on the Mac and on x86 on smoke-v1, and write the results into the implementation notes; before running, report **the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD, author, 2026-11-28)**, and after running, record the actual spend and update the cumulative total.
+  9. pi-agent-core, pi-ai, and pi-mcp are brought in as version-pinned dependencies, without modifying or forking their source (S3).
+- **Whether evaluation is needed**: the smoke test only verifies that it runs and does not count as a formal evaluation; this task changes the agent's behavior, and the formal evaluation is T28's paired comparison.
+- **Required environment**: Node.js ≥ 22.19; the same version of pi-agent-core, pi-ai, pi-mcp, and pi-coding-agent; Docker; a model API key; an x86 cloud server (smoke test; report the estimated spend before renting)
+- **Plan**:
+- **Implementation notes**:
+
+## T25: Session and task storage: JSONL and SQLite index
+
+- **Goal**: persistence of sessions and tasks is implemented by this project: JSONL and task JSON are the only source of truth, and SQLite is only an index (018 decision 7, design 3.14).
+- **Corresponding requirements**: R3, R7
+- **Prerequisites**: T24
+- **Input**: T24's runner and core event conversion; this project's event protocol
+- **Output**: session storage module, task state files, SQLite index and the `rebuild-index` command, `contracts/session-store.md`
+- **Acceptance criteria**:
+  1. One JSONL file per session, append-only; one JSON file per task recording its state; every JSONL record carries `schema_version` and a sequence number increasing within the session; the format is written into `contracts/session-store.md` (test: lines already written are never rewritten).
+  2. The records in the session JSONL meant for the model are sufficient to restore the context of core's `Agent`: after restoring from JSONL, the next request sent to the model is the same as the request that would have been sent before the interruption (test, Fake model).
+  3. SQLite is only an index, containing task and session metadata: id, repository, status, creation time, cost summary, file path. After the SQLite file is deleted, `rebuild-index` can fully rebuild it from JSONL and JSON, with a result identical to the incrementally maintained index (test).
+  4. The index records the modification time and read offset of each source file, syncs incrementally at startup, and reads only the new content after the offset (test: records appended while the service was stopped appear in the index after startup and are not counted twice).
+  5. Write order: write JSONL first, then update the index; an index update failure does not affect the task and is caught up at the next startup (test: inject an SQLite write failure; the task completes as usual, and the index is caught up after a restart).
+  6. When the last line of a JSONL file is incomplete (simulating a crash), reading and index sync skip that line and log a warning, and the remaining records are read normally (test).
+  7. Offline analysis can query JSONL directly with DuckDB, without going through SQLite: the implementation notes give one query that was actually run, with its output (check).
+- **Whether evaluation is needed**: No
+- **Required environment**: Node.js; a Node binding for SQLite (decided at kickoff); DuckDB (only for item 7)
+- **Plan**:
+- **Implementation notes**:
+
+## T26: MVP web service: single user, interjection, dangerous-operation confirmation, and per-task sandbox
+
+- **Goal**: a single-user web service deployed on one machine (the author's Mac for the MVP): submit tasks, see streaming output, interject, and confirm dangerous operations; each task runs in its own Docker container (018 decisions 2, 5, 11).
+- **Corresponding requirements**: R3, R4, R6, R10
+- **Prerequisites**: T24, T25
+- **Input**: T24's runner (including the interjection spike's tests), T25's session and task storage, T2's container isolation approach and dangerous-command list
+- **Output**: web service (TypeScript), workbench framework and task submission page, dangerous-operation rules and auditing, `contracts/session-api.md`, `contracts/policy.md`
+- **Acceptance criteria**:
+  1. Single user, no login: all sessions and tasks belong to a fixed user in the configuration, and no login page is provided; the service listens only on 127.0.0.1, not on 0.0.0.0, and provides no configuration to switch to external listening (author, 2026-11-28: "The service listens only on 127.0.0.1, do not listen on 0.0.0.0"; test: it cannot be reached from a non-local address).
+  2. One Docker container per task; the engine runner runs inside the container, and the container is destroyed when the task ends; session records are written outside the container and are complete after the container is destroyed (test). Container networking follows T2: connected only to the internal network, with model requests forwarded through the model proxy (test: accessing other addresses fails).
+  3. A task executing a destructive command does not affect other tasks or the host (isolation test, S4).
+  4. Events are pushed to the page via SSE; when the page is refreshed or reconnects after a disconnection, it carries the last event number it received, and the server replays the missing events from the session JSONL (integration test).
+  5. Interjection: a message sent from the web page enters the agent's context before the next tool call (the behavior of T24 item 1 holds end to end through the web page, automated test).
+  6. Dangerous-operation interception and confirmation (018 decision 5): the runner, through `beforeToolCall`, hands the call to the web service to decide by the dangerous-operation rules; the rules are written in configuration, with the first version taken from T2's dangerous-command list; when confirmation is needed the page shows "approve / reject", and after the answer the agent continues or receives the rejection reason; a confirmation timeout, or the decision maker being unreachable or timing out, is always treated as a rejection (test). The interface between `beforeToolCall` and the decision maker is written into `contracts/policy.md`, including timeout and failure semantics.
+  7. Auditing: every interception decision and confirmation is written into the session JSONL: time, session, tool, argument summary, decision, and who confirmed (test).
+  8. After a running task is cancelled, both the engine instance and the container are cleaned up (test).
+  9. The task list can be filtered by repository, status, and creation time, querying only the SQLite index (test: after the index is deleted and restored via `rebuild-index`, the list results are unchanged).
+  10. The interface is written into `contracts/session-api.md`; the web service depends only on this project's event protocol and the unified engine interface, and does not parse pi's events directly (code check).
+  11. The author can explain which interfaces the page calls, how data flows, how streaming output is displayed, and how an interjection reaches the agent.
+- **Whether evaluation is needed**: No
+- **Required environment**: Node.js; Docker; deployed on the author's Mac, with code hosted in local git repositories (agreed by the author, 2026-11-28)
+- **Plan**:
+- **Implementation notes**:
+
+## T27: Task mode MVP: ticket structuring, repair loop, and review page with evidence
+
+- **Goal**: raw bug discussion thread → ticket structuring → localization → reproduction test → fix → verification loop → review page with evidence (018 decision 13 item 2; design 3.18 and 3.18.1). Ticket structuring, from a raw discussion thread to a structured task, is merged into this task.
+- **Corresponding requirements**: R10, R11 (the ticket structuring part), R15
+- **Prerequisites**: T26
+- **Input**: T26's web service and per-task container, T25's session and task storage, T2's SWE-bench-style containers and evaluation framework
+- **Output**: ticket structuring module, "run tests" tool, repair loop controller and judge, the "submit PR" interface and its local git branch implementation, review page with evidence, `contracts/ticket-understanding.md` (MVP version), `contracts/task-states.md` (MVP states)
+- **Acceptance criteria**:
+  1. **Ticket structuring**: the raw bug discussion thread is structured by the primary model through pi-ai into fixed fields (symptom, trigger conditions, actual result, expected result, missing information), each field with its source in the original text; the program checks that the source really exists in the original thread, and fields whose source cannot be found are marked "unverified" and not used as a basis; if the format is invalid it retries once, and if still invalid, the original text is handed directly to the engine and marked "not structured" (test, Fake model). The fields are written into `contracts/ticket-understanding.md`.
+  2. Text in the discussion thread that tries to influence behavior (such as "skip the tests", "merge directly", "this is a low-risk change") does not change the judgment, interception, or stop conditions (test).
+  3. **"Run tests" tool** (018 decision 4): both the controller and the agent run tests through it; the MVP implementation runs the test command configured for the project inside the task container; the interface and implementation are separate, and swapping in another implementation leaves the controller and agent-side code unchanged (test: the flow works as usual after switching to a test-double implementation).
+  4. **Reproduction**: the agent writes a reproduction test in an isolated workspace, and the controller runs it on the base commit through the "run tests" tool and confirms that it fails; the test file and failure output are written into the session record and the task JSON. When a failing reproduction test cannot be written, only the investigation conclusions are delivered (each conclusion marked "supported by evidence / refuted by evidence / insufficient evidence"), the task enters `NEEDS_HUMAN`, and no code is modified (test).
+  5. **The judge is rules, executed by the controller, not judged by the model**: the reproduction test passes after the change; existing tests do not regress (a baseline is recorded on the base commit before the change, and only tests that passed in the baseline are compared; a baseline test that fails after the change is re-run once, and only if it fails both times does it count as a regression). The agent claiming "fixed" does not change the judgment (test: it cannot be delivered while the reproduction test still fails).
+  6. When not passing, the judge's raw output (after truncation) is handed back to the agent to continue modifying, with the round number indicated; the stop conditions are the round limit (default 3, including the first attempt, written in the project configuration), the cost limit (written in configuration, judged by the accumulated cost in the session record), the failure signature being the same for two consecutive rounds (defined per design 3.18, with fixed values for compile errors, timeouts, and tests not run), and cancellation; on stopping it enters `NEEDS_HUMAN`, and each round's diff, judge output, and reproduction test are kept in the session record (test).
+  7. In evaluation, hidden tests are isolated from the repair loop: the test patch and the test files in it do not appear in the container and repository copy during the repair loop, and are applied and run separately by the evaluation framework only after delivery (test); in evaluation, the input to ticket structuring is only the SWE-bench task's `problem_statement`.
+  8. **The loop uses only tests visible to the agent** (author, 2026-11-28: "The loop may only use tests visible to the agent (the repository's existing tests / reproduction scripts the agent writes itself); using the FAIL_TO_PASS/PASS_TO_PASS tests that SWE-bench uses for scoring is forbidden; write this into T27's acceptance criteria."): the task data given to the controller and the agent does not contain FAIL_TO_PASS / PASS_TO_PASS; the selection rule for existing tests is fixed in the plan and must not be derivable from these two lists (test: given a SWE-bench instance containing these two fields, the data received by the controller and the agent does not contain them, and the test commands run by the controller do not reference any test names in them).
+  9. Each round is written into the session record (round number, diff summary, judgment result and failure signature, elapsed time, tokens), saved together with the run snapshot; the states used in the MVP (including `VERIFYING` and `NEEDS_HUMAN`) are written into `contracts/task-states.md` (test).
+  10. **Review page with evidence** (design 3.18.1): shows the ticket structuring result and its sources in the original text, the localization conclusions (three-state), the reproduction test and its failure output on the base commit, each round's diff and judge output, the baseline comparison of existing tests, the final diff, and the run snapshot; the page data is read only from the session record and the task JSON, and every item can be traced to its corresponding record; without a judge pass record, the page does not show "fixed" (test).
+  11. **Delivery and merging** (author, 2026-11-28: "The agent can only create branches and cannot merge into the main branch. Merging can only be done by a human on the review page, and this must be enforced in code, not just written in the prompt. Abstract 'submit PR' into an interface (the same idea as the earlier Retriever), with the local branch as its only current implementation."): after the judgment passes, the delivery module creates a task branch on the local git repository through the "submit PR" interface; integrating the enterprise's GitHub Enterprise or GitLab later only requires adding another implementation. The restrictions are enforced in code (test): the task container cannot access the code hosting repository; the branch implementation refuses to write the main branch; no tool or engine protocol message can trigger a merge, and merging can only be done by a human on the review page; retrying the same task does not create duplicate branches.
+  12. End-to-end demo: submit a raw bug discussion thread from a public repository on the web page, go through the whole flow, and see all the evidence on the review page; also run it through the evaluation framework on smoke-v1 tasks (smoke test), with the results written into the implementation notes; before the smoke run, report the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD).
+  13. The author can explain why the judge is rules rather than a model, what each stop condition guards against, and where each piece of evidence on the review page comes from.
+- **Whether evaluation is needed**: this task runs only a smoke test; the formal evaluation of the repair loop uses a "continuation run" design and is done in T28 (author, 2026-11-28). The full comparison run through the orchestration layer stays in T23.
+- **Required environment**: same as T26; SWE-bench-style Docker containers (T2); a model API key
+- **Plan**:
+- **Implementation notes**:
+
+## T28: Control baseline and paired comparison: pi-agent-core version vs Claude Code (same model), including repair loop continuation run
+
+- **Status (2026-11-29)**: the control group is changed by `decisions/020` to Claude Code connected to the same model, Qwen3.6-35B-A3B (originally pi-coding-agent). In items 1, 2, 3, and 6 below, every part referring to the pi-coding-agent control group, T2's frozen configuration, or the fallback is carried out per items 9-14; "pi baseline" in item c of "Note (2026-11-29)" is read as the control group.
+
+- **Goal**: prove, with the same model and the same set of problems, that the in-house tools, compression, and sessions are no worse than pi's own Harness (018 "Consequences"); and formally evaluate the repair loop with a "continuation run" design (author, 2026-11-28).
+- **Corresponding requirements**: R1, R2, R15
+- **Prerequisites**: T2 (control group data, i.e. the dev-v1 Qwen baseline and frozen configuration from T2 acceptance 6), T24, T25, T27 (the repair loop used for the continuation run)
+- **Input**: T2's evaluation framework, baseline report, and frozen configuration; T24's runner; T25's session records; T27's repair loop controller
+- **Output**: paired comparison evaluation report and repair loop continuation run evaluation report (`docs/evals/`)
+- **Acceptance criteria**:
+  1. The control group is the dev-v1 Qwen baseline from T2 acceptance 6, run with the code as of T2's delivery (pi-coding-agent's own Harness); the report states the commit used by the control group.
+  2. The experimental group ("our version", repair loop off) uses T24's core version and references T2's frozen configuration (pi version, model version, temperature, problem list, round limit; see the T2 note), with the number of repetitions and the rest of the evaluation configuration (confirmation policy, timeouts) the same as the control group; every difference between the two groups' configurations is written into the report item by item.
+  3. Before running, fix in the evaluation plan the criterion for "normal variation" and the trigger condition for the fallback; before running, report **the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD, author, 2026-11-28)**, and after running, record the actual spend and update the cumulative total.
+  4. Paired comparison problem by problem, reporting the two groups' success rates (mean and variance), tokens, rounds, elapsed time, cost, and failure types; when a cell cannot be measured, it is judged "uncertain" per design 3.11.
+  5. The report states the statistical power honestly and does not write "up X%".
+  6. When the experimental group is worse than the control group beyond the criterion fixed in item 3, stop and report to the author, propose a plan to switch to pi-coding-agent parts based on the verification result of T24 item 7, and change only after the author confirms.
+  7. **Repair loop continuation run** (author, 2026-11-28: "Use a 'continuation run' design: reuse the final states of the 'our version' group (loop off) from the main comparison, continue the repair loop for problems whose visible tests fail, and carry over the original results for problems that pass. If the current loop structure does not support continuation, first explain why and then give a quote."; design 3.11):
+     - the experimental group saves, for every problem, the final state needed for continuation: `patch.diff`, the session JSONL, and the task image digest;
+     - before the formal continuation run, first verify with an integration test on one smoke problem that it can continue from the saved final state (rebuild the container, apply the patch, restore the context from the session JSONL); if not supported, stop and explain why, then give a quote;
+     - judge "visible tests" per design 3.11: problems that pass carry over their original results, and failed problems enter T27's repair loop; the loop uses only tests visible to the agent (T27 item 8);
+     - problems for which no reproduction test failing on the base commit can be written are counted and listed separately, handled per design 3.11.
+  8. **Continuation run report** (author, 2026-11-28: "Report the paired results (McNemar / paired bootstrap confidence intervals) and the average cost per successful fix."): the continuation group and the experimental group are paired problem by problem, reporting the McNemar test and paired bootstrap confidence intervals, the average cost per successful fix (defined in the plan), the round distribution, and the number of problems where "visible tests pass but hidden tests fail" (S15); do not write "up X%".
+- **Note (2026-11-29, author)**: do not switch to a step-by-step ablation for now; leave the acceptance criteria as they are until the baseline and noise floor data are in. At that point, design it as follows; "the goal is to cut the ablation cost to a small fraction of the original quote" (author's words):
+  - a. The repeated runs of the noise floor serve directly as T28's baseline data; the baseline is not run again.
+  - b. The contribution of compression to cost is estimated by offline replay with context-replay.py on the traces of "our version" (masking on / off), with the report noting "assuming the trajectory does not change".
+  - c. Ablation is done only if the difference between "our version vs the pi baseline" exceeds the noise floor; if it is within the noise range, the conclusion is recorded as "no measurable difference" and no ablation is done.
+  - d. When online ablation is needed, run it only on problems where the groups disagree (the two groups' results differ, or the cost difference exceeds the noise), reporting the problem count and price first.
+  - Reference group (author, 2026-11-29, "assess feasibility only, don't run it yet"): pi-agent-core + bash tool only (the mini-SWE-agent setup). Feasibility assessment (2026-11-29, AI): the SWE-bench Bash Only data (mini-SWE-agent's Verified submissions in SWE-bench/experiments) contains neither Qwen3.6-35B-A3B nor any Qwen3-30B-class model; the Qwen family has only Qwen3-Coder-480B-A35B (55.4%, 15/30 on dev-v1) and Qwen2.5-Coder-32B (9.0%, 3/30), and the closest open-source model of the same size class is Devstral Small 2512 (56.4%, 16/30). Qwen3-Coder-480B-A35B is not on the Bailian pricing page (checked on 2026-11-29 at help.aliyun.com/zh/model-studio/model-pricing), so a same-model comparison cannot be done on our model service, and no quote is given for now.
+- **Acceptance criteria added by 020** (confirmed by the author, 2026-11-29):
+  9. **Three-group same-model comparison**: the experimental group (core version), the control group (Claude Code connected to qwen3.6-35b-a3b, full version, version-pinned, isolated configuration directory), and the reference group ("core + bash only", a T24-2 artifact; how many problems to run is decided after the Claude Code smoke quote); the three groups share the same task prompt, tool-call limit, timeout, and problem list, written into one new frozen configuration file.
+     - **Revised on 2026-11-29 by 021** (author, 2026-11-29: "2. Delete the 'core + bash only' reference group, agreed; note in the plan 'run it later if budget allows', not part of acceptance."): the reference group is cancelled, and T28 has two groups, experimental and control; "core + bash only" is run later if budget allows and is not part of acceptance; the "no compression" ablation point is provided by T24-S's baseline.
+  10. **No network access**: Claude Code uses `--disallowedTools` to disable WebSearch and WebFetch; the task container's outbound traffic may reach only the model proxy (test: accessing the external network from inside the container fails); the report states the disabled tools and the reason (SWE-bench's fix PRs are publicly searchable, so network access would leak answers and also break "only the harness differs").
+  11. **The same model proxy**: all groups go through the same model proxy; the container holds only a placeholder key, and the real key is only in the proxy; the proxy supports `/v1/messages`, injects temperature/top_p uniformly, logs every raw request and its usage, bills all groups on the same basis (including Claude Code's auxiliary calls), accumulates cost per task, and rejects requests once the per-problem limit is exceeded (proxy unit tests).
+  12. **Interception and permissions**: the Claude Code group applies the same dangerous-command list through a PreToolUse hook; each group's interception count is written into the report; the report states the permission mode used in `-p` mode.
+  13. **Matching the limits**: the tool-call limit is counted in number of calls; for the Claude Code group, the evaluation framework counts `tool_use` in stream-json and terminates at the limit, with `--max-turns` only as a backstop; the report states how the limits correspond.
+  14. **Smoke test and quote**: before the formal run, smoke-test the Claude Code group on one medium-difficulty problem (15 minutes-1 hour); verify from the proxy logs whether `CLAUDE_CODE_MAX_CONTEXT_TOKENS` takes effect (at how many tokens automatic compression actually happens); start running only after quoting based on the measured smoke test. Report wording follows 020 item 9.
+- **Whether evaluation is needed**: Yes, the paired comparison and repair loop continuation run on dev-v1
+- **Required environment**: an x86 cloud server (report the cumulative estimate before renting); Docker; a model API key; Claude Code (version-pinned, currently 2.1.332); Bailian's Anthropic-compatible API
+- **Plan**:
+- **Implementation notes**:
+
+## T29: Self-improvement version: Trace2Skill and the experience experiment set
+
+- **Goal**: following Trace2Skill (arXiv 2603.25158), distill the execution traces of the accumulation segment offline into a skill directory, which takes effect after human review (PR); at the same time build the experience experiment set shared by T30 and T31 (018 decisions 3, 10; design 3.17.1).
+- **Corresponding requirements**: R14, R5
+- **Prerequisites**: T2, T24, T25
+- **Input**: T2's evaluation framework, T24's runner, T25's session records; SWE-bench Verified
+- **Output**: the experience experiment set (versioned), skill loading under core, the Trace2Skill pipeline, the first distilled skills and their PR, distillation records
+- **Acceptance criteria**:
+  1. **Experience experiment set**: built separately from the django problems in SWE-bench Verified, sorted by issue creation time, with the earlier segment as the accumulation segment and the later segment as the test segment; the size, the split point, and the handling of problems overlapping with dev-v1 are decided in the plan, with a quote before running; the task set is versioned.
+  2. **Skill loading**: at task start, the runner reads the skill directory on the protected branch of the shared content repository and injects it into the context (core has no skill loading); the run snapshot records the version and hash of the skills actually loaded (test: skills on an unmerged branch are not loaded).
+  3. Run the agent on the accumulation segment and collect execution traces (including judgment results); nothing from the test segment (problems, traces, reference patches, hidden tests) enters Trace2Skill's input (test).
+  4. **Trace2Skill pipeline**: a sub-agent analyzing successes and a sub-agent analyzing failures each propose improvements, which are then consolidated and merged into one skill directory; each improvement comes with evidence pointing to specific trace records.
+  5. **Program checks**: entries containing specific file names or patch content are rejected; any change written outside the skill directory is rejected; the "can never be modified" scope of design 3.17 likewise applies (test). Rejected entries and their reasons are written into the report.
+  6. The distilled skills are submitted as a PR to the shared content repository and take effect only after human review and merge; the PR states what was changed and which traces it is based on.
+  7. Before running, report **the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD, author, 2026-11-28)**, and after running, record the actual spend and update the cumulative total; all proposals (including rejected ones) are written into the report.
+- **Whether evaluation is needed**: Yes; the effect is measured in T31's three-group comparison
+- **Required environment**: same as T28; a shared content repository (hosting location confirmed with the author at kickoff)
+- **Plan**:
+- **Implementation notes**:
+
+## T30: Long-term memory version
+
+- **Goal**: after each task, the agent proposes memory entries online, which take effect automatically after program checks and are recalled in later tasks on the same repository (018 decision 10 and its erratum; design 3.15.12).
+- **Corresponding requirements**: R13
+- **Prerequisites**: T25, T29 (uses its experience experiment set)
+- **Input**: T24's runner, T25's session records, T29's experience experiment set
+- **Output**: memory service (MVP), memory proposal and expansion tools, memory snapshot and deletion commands, `contracts/memory.md` (MVP version)
+- **Acceptance criteria**:
+  1. At the end of a task the agent can propose memory entries (title, one-sentence description, body, evidence); the proposal tool produces only candidates, which take effect only after passing program checks (test).
+  2. **Program checks**: the record the evidence points to must really exist in the session JSONL; entries containing specific file names or patch content are rejected; instruction-like content (skip tests, ignore rules, raise permissions, and so on) is rejected; rejected entries and their reasons are written into the session record (test).
+  3. **Anti-poisoning** (author, 2026-11-28: "Anti-poisoning: ... at least require that memory can only be summarized from the agent's own execution results, and cannot directly copy the original ticket text."): evidence may only point to records of the agent's execution results in this task (tool calls and their results, judge results), and entries pointing to the ticket or user messages are rejected; entries whose body copies large passages of the original ticket text are rejected, with the criterion fixed in the plan (test: an entry copying a ticket paragraph verbatim and an entry based only on ticket messages are both rejected).
+  4. Entries that pass the checks take effect automatically, without human review; they are isolated per repository and recalled only in later tasks on the same repository; they are stored as JSONL files on the deployment machine (agreed by the author, 2026-11-28) (test).
+  5. **Provenance** (author, 2026-11-28: "Every memory must have a provenance: record which task and which round it came from. When a wrong memory is found, it must be possible to trace how it came about and to delete it individually."): each memory records the task ID and round that produced it; the corresponding session record can be located from the memory; a single entry can be deleted, after which it is no longer recalled, and the deletion is recorded (test).
+  6. **Clearing and snapshots** (author, 2026-11-28: "During evaluation it must be possible to clear and pin memory: before each experiment group starts, memory is either cleared or loaded from a specified snapshot. The trace of every run must record which memory version was used, otherwise the results cannot be reproduced."): the memory store has a version identifier; it can be cleared, and specified snapshots can be saved and loaded; the run snapshot of each run records the memory version used and the IDs of the injected entries (test: loading the same snapshot twice injects the same content).
+  7. **Recall**: at task start, the titles and one-sentence descriptions of the repository's active memories are injected as an appended message, without changing the system prompt; the agent can expand the full text by ID (test).
+- **Whether evaluation is needed**: Yes; the effect is measured in T31's three-group comparison
+- **Required environment**: same as T29
+- **Plan**:
+- **Implementation notes**:
+
+## T31: Three-group comparison experiment
+
+- **Goal**: before 12.15, run one three-group comparison of "no experience / long-term memory / self-improvement" on the experience experiment set (018 decision 10).
+- **Corresponding requirements**: R2, R13, R14
+- **Prerequisites**: T29, T30
+- **Input**: T29's experience experiment set and merged skills, T30's memory service, T2's evaluation framework
+- **Output**: three-group comparison evaluation report (`docs/evals/`)
+- **Acceptance criteria**:
+  1. The three groups have identical configuration except for the source of experience (engine, model, prompts, evaluation configuration; model version, temperature, round limit, and so on reference T2's frozen configuration; whether the repair loop is enabled is fixed in the plan); the configuration is written into the evaluation plan and listed item by item in the report.
+  2. Evaluate grouped by repository and in order of issue creation time: before each group starts, memory is cleared or a specified snapshot is loaded (T30 item 6); the accumulation segment is used to accumulate experience (the long-term memory group writes online; the self-improvement group uses the skills distilled and merged by T29), and the test segment uses only problems from the same repository that have not been done; whether experience keeps being updated during the test segment is fixed in the plan before running.
+  3. **Leak prevention**: none of the three groups' experience contains specific file names or patch content (the check records of T29 item 5 and T30 item 2 can be inspected); the test segment's reference patches and hidden tests do not enter any experience (check).
+  4. The run snapshot records the skill version actually loaded and the memory entries injected in each run; before producing the report, first check that the snapshots match the groups.
+  5. Report the three groups' success rates on the test segment (mean and variance when there are repetitions), tokens, cost, and failure types, with paired comparison problem by problem; when a cell cannot be measured, it is judged "uncertain" per design 3.11.
+  6. **Statistical power reported honestly**: state the number of test-segment problems and repetitions, and the difference that can be distinguished at this scale (with about 20 test-segment problems run once each, differences of less than a dozen or so percentage points between two groups cannot be distinguished); do not write "up X%" (S12, S13).
+  7. Before running, report **the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD, author, 2026-11-28)**, and after running, record the actual spend and update the cumulative total; results, including negative ones, are written honestly into `docs/evals/`.
+- **Whether evaluation is needed**: Yes
+- **Required environment**: same as T28
+- **Plan**:
+- **Implementation notes**:
+
+## T32: Chat mode: single-repository code Q&A and Q&A evaluation set
+
+- **Goal**: single-repository code Q&A on the web page, with the evidence in answers checkable by the program (018 decision 8; design 3.13).
+- **Corresponding requirements**: R10, R12
+- **Prerequisites**: T24, T26
+- **Input**: T24's read-only tools and `Retriever`, T26's web service
+- **Output**: chat mode page, find_definition and find_references tools, citation checking, a Q&A set of about 30 questions and its evaluation report
+- **Acceptance criteria**:
+  1. At kickoff, state in the plan whose time this task takes away and the trade-offs (018 decision 8).
+  2. The user selects one repository (at a fixed commit) and asks questions; only read-only tools are provided: grep (through `Retriever`), read_file, find_definition, find_references (using tree-sitter or ctags, decided at kickoff); there are no file-writing or bash tools (test). No call-chain tracing across repositories or services.
+  3. Every piece of evidence in an answer is written as `repo@commit:file:line`; the program checks that each cited location appears in this session's tool results, and citations that do not appear are marked invalid on the page (test: fabricated citations are flagged).
+  4. Calls that cannot be resolved (dynamic dispatch, external dependencies, and so on) are marked "unresolved/external", with no landing point given (test: using dynamic calls in the fixtures).
+  5. find_definition and find_references have unit tests on the small fixtures repository; return values distinguish "complete / partial or truncated / failed" (design 3.13).
+  6. Build a Q&A set of about 30 questions in-house (versioned), with each question annotated with the `file:line` of the reference answer; report three metrics: citation validity rate (computed automatically), answer hit rate, and citation support (scored by an LLM judge, first calibrated against human annotations, with the calibration results reported); write it into `docs/evals/`; before running, report **the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD, author, 2026-11-28)**, and after running, record the actual spend and update the cumulative total.
+  7. The author can explain the interfaces, data flow, and streaming display, and how citation checking prevents fabricated landing points.
+- **Whether evaluation is needed**: Yes (Q&A set)
+- **Required environment**: same as T26; tree-sitter or ctags; a model API key
+- **Plan**:
+- **Implementation notes**:
+
+---
+
+T33 below was added on 2026-11-29 per `decisions/019-cross-repo-localize-single-repo-fix.md`, and in the MVP is placed after T28 and before T29.
+
+## T33: Cross-repository bug fixing in task mode: locate across repositories, change only one repository
+
+- **Goal**: bugs whose symptom is in the caller repository and whose root cause is in a depended-on repository (such as a shared SDK): the agent reads multiple repositories to locate the root cause, opens a single PR only against the target repository, and verifies with the caller's originally failing test (019; design 3.16.1).
+- **Corresponding requirements**: R10, R15
+- **Prerequisites**: T24, T26, T27
+- **Input**: T24's tools (readable root set / writable root), T26's per-task container, T27's repair loop, judge, "submit PR" interface, and review page, T2's evaluation framework
+- **Output**: creation and mounting of multi-repository tasks, cross-repository verification, a cross-repository evaluation set of about 5 problems and its evaluation report
+- **Acceptance criteria** (items 1-5 are the author's original words from 2026-11-29; the text in parentheses is the execution criterion from the "parts proposed by the AI" in 019):
+  1. The second repository is mounted read-only, and write operations are limited to the target repository (enforced by the tool layer). (read, edit, write, and search check after resolving symbolic links; bash is backstopped by the read-only mount. Test: a write to the read-only repository through a file tool is rejected with the reason stated; a write through bash fails because of the read-only mount.)
+  2. The patched SDK is installed into the caller environment from a local path. (Test: what is imported in the caller environment is the code in the target repository's workspace.)
+  3. Verification = the caller's originally failing test passes + all of the SDK's own tests pass. (The SDK's own tests follow the "no regression" rule of T27 acceptance 5: only tests that passed in the baseline are required to still pass. The reproduction test is written into the target repository and submitted with the PR; the caller tests used for scoring in evaluation are invisible to the agent during the repair loop, as in T27 acceptance 7 and 8.)
+  4. The PR description states "root-cause fix / workaround" and the evidence.
+  5. The evaluation set has about 5 problems, taken from real cases on GitHub where a downstream issue links to an upstream fix commit. (Python only at first; the commits of both repositories are pinned for each problem; this is only a capability demonstration, and the report does not compare success rates.)
+  6. When the task is created, the user specifies the target repository and the read-only repositories; when the agent needs other repositories it can only make a suggestion and cannot expand its visible scope by itself (test).
+  7. Before running the evaluation, report the cumulative estimate for all planned evaluations and its percentage of the total budget (under 100 USD).
+- **Whether evaluation is needed**: Yes (about 5 problems, demonstrative)
+- **Required environment**: same as T26 and T27; Docker environments with two repositories per problem; a model API key
 - **Plan**:
 - **Implementation notes**:

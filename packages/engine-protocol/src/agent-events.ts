@@ -33,6 +33,8 @@ export const ProgressEventSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("tool.started"), callId: z.string(), toolName: z.string(), input: json }),
   z.object({ type: z.literal("tool.finished"), callId: z.string(), toolName: z.string(), isError: z.boolean(), output: json }),
+  // Steer delivery report (engine.md 2.5), produced by the runner's bookkeeping
+  z.object({ type: z.literal("steer.undelivered"), texts: z.array(z.string()).min(1), reason: z.enum(["queued", "no_response"]) }),
 ]);
 export type ProgressEvent = z.infer<typeof ProgressEventSchema>;
 

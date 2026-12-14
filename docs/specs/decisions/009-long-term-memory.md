@@ -1,6 +1,6 @@
 # 009: Writing and recalling long-term memory
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (for the MVP form and the controlled experiment, see 018 decision 10)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R13, S12 / design.md 3.15 / 008
 

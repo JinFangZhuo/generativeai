@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-ForgePilot is a coding agent platform for on-premises enterprise deployment. It uses pi as the default Agent engine and builds on top of it, in TypeScript, an orchestration layer (ticket understanding and routing), unified login and permission approval, sub-agents, a multi-user multi-session service, and sandboxes, and provides a workbench with three modes: chat, task, and review. Evaluation and fine-tuning use Python.
+ForgePilot is a coding agent platform deployed on enterprise servers. It is built on pi-agent-core's execution loop and pi-ai's model layer; in TypeScript it implements its own tools, context compression, and sessions, and on top of them builds an orchestration layer (ticket understanding and routing), a "reproduce → fix → verify" repair loop, long-term memory and self-improvement, and sandboxes, and provides a web workbench with three modes: chat (single-repository Q&A), task, and review. Identity and permissions are left to the enterprise's existing systems; it does not build its own authentication. Evaluation and fine-tuning use Python.
 
-pi: <https://github.com/earendil-works/pi>. It is used as an unmodified dependency, integrated only through the SDK, RPC, and extensions; do not modify or fork its source. Capabilities pi already provides are not rebuilt; capabilities pi lacks are implemented by this project (`docs/specs/decisions/001-reuse-pi-as-harness.md`).
+pi: <https://github.com/earendil-works/pi>. It is used as an unmodified dependency; do not modify or fork its source. pi's execution loop and model layer are reused; tools, context compression, and sessions are implemented by this project, with Claude Code (connected to the same model, Qwen3.6-35B-A3B) as the evaluation control (`docs/specs/decisions/018-server-deployment-enterprise-identity-agent-core.md`, revising 001; for the control group see `decisions/020-claude-code-same-model-as-control.md`).
 
 This file is a specification index and a summary of the hard rules. The full workflow is in `docs/workflow.md`; if the two conflict, `docs/workflow.md` prevails.
 

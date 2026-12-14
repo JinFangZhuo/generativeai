@@ -1,6 +1,6 @@
 # 007: Cordis is used only inside the retrieval service
 
-- **Status**: Confirmed
+- **Status**: Confirmed; tightened by 018 (Cordis is not used at all; only the TypeScript interface is kept)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R12 / design.md Sections 1, 3.13 / 003 (the rationale there that "the orchestration layer uses Cordis" is corrected by this record)
 

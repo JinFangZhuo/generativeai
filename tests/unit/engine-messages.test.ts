@@ -137,6 +137,13 @@ describe("intercept_decision / confirm_response / cancel", () => {
     expect(okClient({ type: "cancel" })).toBe(false);
     expect(okClient({ type: "cancel", requestId: "" })).toBe(false);
   });
+  it("steer: text must be non-empty (whitespace only counts as empty)", () => {
+    expect(okClient({ type: "steer", requestId: "A", text: "also look at b.ts" })).toBe(true);
+    expect(okClient({ type: "steer", requestId: "A", text: "" })).toBe(false);
+    expect(okClient({ type: "steer", requestId: "A", text: "  " })).toBe(false);
+    expect(okClient({ type: "steer", requestId: "A" })).toBe(false);
+    expect(okClient({ type: "steer", text: "x" })).toBe(false);
+  });
 });
 
 describe("runner messages", () => {
@@ -158,6 +165,7 @@ describe("runner messages", () => {
   it("error: requestId optional, code restricted", () => {
     expect(okRunner({ type: "error", code: "invalid_message", message: "bad" })).toBe(true);
     expect(okRunner({ type: "error", requestId: "A", code: "stale_response", message: "late" })).toBe(true);
+    expect(okRunner({ type: "error", requestId: "A", code: "not_running", message: "no task is running" })).toBe(true);
     expect(okRunner({ type: "error", code: "boom", message: "x" })).toBe(false);
     expect(okRunner({ type: "error", code: "internal", message: "" })).toBe(false);
   });

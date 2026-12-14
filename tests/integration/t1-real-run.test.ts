@@ -10,6 +10,7 @@ import { fakeModelsJson, startFakeOpenAIServer, type FakeOpenAIServer, type Scri
 import { fifoReader, fillFifo, writerOpened } from "../helpers/fifo.js";
 
 // 10A2: run the read-only acceptance script end to end with a fake model only; 10B/10C run it unchanged with real models
+// Since T24-5 the script starts the runner with --tools read,search (this project's read and search; search replaces pi's grep, #18)
 const REPO = join(import.meta.dirname, "../..");
 const SCRIPT = join(REPO, "scripts/t1-real-run.ts");
 const FX = join(REPO, "tests/fixtures");
@@ -46,11 +47,9 @@ afterEach(async () => {
   }
 });
 
-async function fake(turns: ScriptedTurn[], samplingParams?: object) {
+async function fake(turns: ScriptedTurn[]) {
   server = await startFakeOpenAIServer(turns);
-  const config = fakeModelsJson(server.baseUrl) as { providers: { fake: { models: object[] } } };
-  if (samplingParams) Object.assign(config.providers.fake.models[0]!, { samplingParams });
-  writeFileSync(p("model/models.json"), JSON.stringify(config));
+  writeFileSync(p("model/models.json"), JSON.stringify(fakeModelsJson(server.baseUrl)));
 }
 const opts = (o: Partial<Parameters<typeof runAll>[0]> = {}) => ({ modelsPath: p("model/models.json"), model: MODEL, recordDir: p("records"), ...o });
 /** All text the model actually saw: the contents of every message (including tool results) concatenated */
@@ -82,8 +81,7 @@ describe.sequential("t1-real-run: five-question isolation and evidence", () => {
     for (const f of readdirSync(join(FX, "sample-repo")).filter((f) => /\.(py|md)$/.test(f))) copyFileSync(join(FX, "sample-repo", f), p("sample", f));
     const rules = "RULE-MARKER-7f3a: answer precisely.\n";
     writeFileSync(p("sample/AGENTS.md"), rules);
-    // The model entry has samplingParams (pi merges them into every request body): the report must record them faithfully
-    await fake(Qs.flatMap((q) => readThenAnswer(q, JSON.stringify(q.answers))), { temperature: 0.2 });
+    await fake(Qs.flatMap((q) => readThenAnswer(q, JSON.stringify(q.answers))));
 
     const report: Report = await runAll(opts({ sampleDir: p("sample") }));
 
@@ -94,8 +92,8 @@ describe.sequential("t1-real-run: five-question isolation and evidence", () => {
     Qs.forEach((q, i) => {
       const r = report.questions[i]!;
       const [first, second] = [server!.requests[2 * i], server!.requests[2 * i + 1]];
-      // Only read and grep are declared; the "Available tools" in the prompt matches the tool definitions in the request
-      expect(toolNames(first)).toEqual(["read", "grep"]);
+      // Only read and search are declared; the "Available tools" in the prompt matches the tool definitions in the request
+      expect(toolNames(first)).toEqual(["read", "search"]);
       expect(/Available tools: (.+)\./.exec(seen(first))?.[1]?.split(", ")).toEqual(toolNames(first));
       // Fresh in-memory session: the first request has only the system prompt and this question's prompt
       expect((first as { messages: unknown[] }).messages).toHaveLength(2);
@@ -128,7 +126,7 @@ describe.sequential("t1-real-run: five-question isolation and evidence", () => {
       expect(r.serviceFailure).toBeUndefined();
       expect(r.terminal).toBe("run.settled");
       expect(r.baseCommit).toMatch(/^[0-9a-f]{40}$/);
-      expect(r.engine).toEqual({ name: "pi", version: "1.5.1" });
+      expect(r.engine).toEqual({ name: "pi-agent-core", version: "1.5.1" });
       expect(r.contextFiles).toEqual([{ repo: "sample", path: "AGENTS.md", sourceCommit: r.baseCommit, sha256: sha(rules) }]);
       expect(r.workDir.startsWith(p("tmp") + "/")).toBe(true);
       expect(existsSync(r.workDir)).toBe(false);
@@ -158,15 +156,15 @@ describe.sequential("t1-real-run: five-question isolation and evidence", () => {
     });
     expect(JSON.stringify(report)).not.toContain(cfg.apiKey);
     expect(c.maxToolCalls).toBe(30);
-    expect(c.tools).toEqual(["read", "grep"]);
+    expect(c.tools).toEqual(["read", "search"]);
     expect(c.thinking).toBe("off"); // --thinking not given: off by default
-    expect(c.rg).toMatch(/^ripgrep \d+\.\d+\.\d+/);
+    expect(c.grep).toMatch(/^grep \((BSD|GNU) grep/);
     expect(c.questionTimeoutMs).toBe(120_000);
-    // The sampling params in the report match the request bodies the fake server received: unset fields are truly absent from requests
-    expect(c.sampling).toMatchObject({ temperature: 0.2, top_p: null, maxTokens: cfg.models[0].maxTokens });
+    // Decision 022 item 5: the model proxy in front of the runner injects the control group's sampling parameters (eval/configs/qwen3.6.yaml); the report matches the request bodies the upstream (fake server) received
+    expect(c.sampling).toMatchObject({ temperature: 1.0, top_p: 0.95, maxTokens: cfg.models[0].maxTokens, source: "eval/configs/qwen3.6.yaml" });
     for (const req of server!.requests as Record<string, unknown>[]) {
-      expect(Object.keys(req).sort()).toEqual(["max_completion_tokens", "messages", "model", "stream", "stream_options", "temperature", "tools"]);
-      expect(req.temperature).toBe(c.sampling.temperature);
+      expect(Object.keys(req).sort()).toEqual(["max_completion_tokens", "messages", "model", "stream", "stream_options", "temperature", "tools", "top_p"]);
+      expect([req.temperature, req.top_p]).toEqual([c.sampling.temperature, c.sampling.top_p]);
       expect(req.max_completion_tokens).toBe(c.sampling.maxTokens);
     }
     expect(report.modelsConfigSha256).toBe(sha(readFileSync(p("model/models.json"))));
@@ -218,7 +216,7 @@ describe.sequential("t1-real-run: CLI, grading categories and read-only intercep
     expect(toolMessages(server!.requests[5])).toEqual([
       "Tool write not found",
       "Tool bash not found",
-      expect.stringMatching(/inside the repository copy.*read.*grep/),
+      expect.stringMatching(/inside the repository copy.*read.*search/),
     ]);
     // The answer key file outside the copy was not read
     expect(seen(server!.requests[5])).not.toContain(qs.sampleRepoHash);
@@ -358,17 +356,17 @@ describe.sequential("t1-real-run: per-question tool call brake (tool.started and
   }, 30_000);
 });
 
-describe.sequential("t1-real-run: grep integration (real pi grep and rg on PATH)", () => {
-  it("grep inside the copy includes line numbers; the working directory has no searchable git metadata; glob does not widen the scope; out-of-bounds path is denied by interception", async () => {
+describe.sequential("t1-real-run: search integration (this project's search and grep on PATH)", () => {
+  it("search inside the copy includes line numbers; the working directory has no searchable git metadata; glob does not widen the scope (search has no such parameter, argument validation rejects it); out-of-bounds path is denied by interception", async () => {
     const [q] = Qs as [Q];
-    const grep = (args: object, id: string): ScriptedTurn => ({ kind: "toolCall", name: "grep", args, id });
+    const search = (args: object, id: string): ScriptedTurn => ({ kind: "toolCall", name: "search", args, id });
     await fake([
-      grep({ pattern: "def " }, "g1"),
-      // A fixed key name in .git/config: if the working directory had a .git, rg --hidden would find it
-      grep({ pattern: "repositoryformatversion" }, "g2"),
+      search({ pattern: "def " }, "g1"),
+      // A fixed key name in .git/config: if the working directory had a .git, grep -r would find it (search additionally excludes .git)
+      search({ pattern: "repositoryformatversion" }, "g2"),
       // The base repo is in the sibling directory ../git of the working directory
-      grep({ pattern: "repositoryformatversion", glob: "../**" }, "g3"),
-      grep({ pattern: "def ", path: "../git" }, "g4"),
+      search({ pattern: "repositoryformatversion", glob: "../**" }, "g3"),
+      search({ pattern: "def ", path: "../git" }, "g4"),
       { kind: "text", chunks: [JSON.stringify(q.answers)] },
     ]);
     const r = await runQuestion(q, opts());
@@ -377,9 +375,9 @@ describe.sequential("t1-real-run: grep integration (real pi grep and rg on PATH)
     const [g1, g2, g3, g4] = toolMessages(server!.requests[4]);
     expect(g1).toMatch(/^\w+\.py:\d+: def /m);
     expect(g2).toBe("No matches found");
-    expect(g3).toBe("No matches found");
-    expect(g4).toMatch(/inside the repository copy.*read.*grep/);
-    expect(r.denials).toEqual([{ toolName: "grep", input: { pattern: "def ", path: "../git" } }]);
+    expect(g3).toMatch(/^Validation failed for tool "search":[\s\S]*glob/); // not executed, let alone finding anything under ../
+    expect(g4).toMatch(/inside the repository copy.*read.*search/);
+    expect(r.denials).toEqual([{ toolName: "search", input: { pattern: "def ", path: "../git" } }]);
     expect(r.undeclaredCalls).toEqual([]);
     expect(leftovers()).toEqual([]);
   }, 30_000);

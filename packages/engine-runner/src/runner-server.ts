@@ -1,8 +1,9 @@
 import { parseClientMessage, type ProtocolError, type RunnerMessage } from "@forgepilot/engine-protocol";
 import { WebSocket, WebSocketServer } from "ws";
+import { debugLog } from "./debug-log.js";
 import { createInterceptCoordinator } from "./intercept-coordinator.js";
-import { CLEANUP_LIMIT_MS, PiEngine } from "./pi-engine.js";
-import type { ThinkingLevel } from "./pi-session.js";
+import type { ThinkingLevel } from "./core-agent.js";
+import { CLEANUP_LIMIT_MS, CoreEngine } from "./core-engine.js";
 
 const TERMINAL = new Set(["run.settled", "run.failed", "run.cancelled"]);
 // Backstop beyond the engine's own cleanup limit: done must resolve even if run/cancel never return. Measured from finish(); a cancel during very slow session creation may exceed it and record ok:false; leftover processes are cleaned up by the launcher via the process group (contract)
@@ -56,7 +57,7 @@ export async function startRunnerServer(opts: {
   let resolveDone!: (r: { ok: boolean }) => void;
   const done = new Promise<{ ok: boolean }>((r) => (resolveDone = r));
 
-  // Never throws: a send failure means the client disconnected, and the close event takes the cancel path (throwing into pi's _emit would break the engine)
+  // Never throws: a send failure means the client disconnected, and the close event takes the cancel path (throwing into the engine's event listener would break the engine)
   const send = (m: RunnerMessage) => {
     try {
       if (client?.readyState === WebSocket.OPEN) client.send(JSON.stringify(m));
@@ -72,7 +73,7 @@ export async function startRunnerServer(opts: {
     interceptTimeoutMs: opts.interceptTimeoutMs ?? 30_000,
     confirmTimeoutMs: opts.confirmTimeoutMs ?? 600_000,
   });
-  const engine = new PiEngine({
+  const engine = new CoreEngine({
     modelsPath: opts.modelsPath,
     workDir: opts.workDir,
     sessionsRoot: opts.sessionsRoot,
@@ -91,6 +92,7 @@ export async function startRunnerServer(opts: {
       clearTimeout(idle);
       let ok = true;
       if (run) {
+        debugLog(`finish: state=${state}`);
         if (state === "running") {
           state = "stopping";
           engine.cancel().catch(() => {}); // the result is reported via run
@@ -106,6 +108,7 @@ export async function startRunnerServer(opts: {
       await Promise.race([new Promise((r) => wss.close(r)), new Promise((r) => (timer = setTimeout(r, CLIENT_CLOSE_MS)))]);
       clearTimeout(timer);
       for (const ws of wss.clients) ws.terminate();
+      debugLog(`finish: done ok=${ok}`);
       resolveDone({ ok });
     })());
 
@@ -123,6 +126,7 @@ export async function startRunnerServer(opts: {
         }
         if (state !== "idle") return error(m.requestId, "already_running", "a task is already running");
         if (m.interceptMode === "policy" || m.resume) return error(m.requestId, "not_implemented", "policy mode and resume are not supported in T1");
+        if (m.sessionDir !== undefined) return error(m.requestId, "not_implemented", "sessionDir is not supported until session storage (T25)");
         state = "running";
         clearTimeout(idle);
         send({ type: "accepted", requestId: m.requestId, sessionId: m.sessionId });
@@ -135,6 +139,12 @@ export async function startRunnerServer(opts: {
       case "cancel":
         if (state === "running") void finish(); // no-op when idle; already shutting down when stopping/finished
         return;
+      case "steer": {
+        // engine.md 2.5: the engine decides idle / before run.started (not_running) and after the report (run_finished); a rejection does not close the connection
+        const r = state === "finished" ? "run_finished" : engine.steer(m.text);
+        if (r !== "ok") error(m.requestId, r, `${r === "not_running" ? "no task is running" : "the task has finished"}; send it as a new task`);
+        return;
+      }
       default:
         if (!coordinator.respond(m).ok) error(m.requestId, "stale_response", "no pending request matches this response");
     }
@@ -146,7 +156,7 @@ export async function startRunnerServer(opts: {
     client = ws;
     idle.refresh(); // restart the not-started idle timer on connect
     ws.on("message", (data) => onMessage(String(data)));
-    ws.on("close", () => void finish()); // disconnect: cancel and exit without waiting for reconnect
+    ws.on("close", (code) => (debugLog(`ws close code=${code}`), void finish())); // disconnect: cancel and exit without waiting for reconnect
   });
 
   return { port: (wss.address() as { port: number }).port, close: finish, done };

@@ -1,6 +1,6 @@
 # 003: TypeScript as the main language for backend and frontend
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (the module list and the Cordis rationale are outdated)
 - **Date**: 2026-11-08
 - **Related**: supersedes 002 / proposal.md Section 5 (language) / design.md Sections 1, 2
 

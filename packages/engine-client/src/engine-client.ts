@@ -100,6 +100,11 @@ export class EngineClient {
     this.send({ type: "cancel", requestId: this.id() });
   }
 
+  /** Steer (engine.md 2.5): no reply when accepted; not_running / run_finished are passed to the caller via onError */
+  steer(text: string): void {
+    this.send({ type: "steer", requestId: this.id(), text });
+  }
+
   /** The single terminal event; rejects on disconnect or connection failure before termination (does not fabricate run.cancelled) */
   waitForEnd(): Promise<SequencedEvent> {
     return this.end;

@@ -1,6 +1,6 @@
 # 013: Self-improvement loop (RSI)
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (proposals go through PRs; for the MVP form, see 018 decision 10)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R14, S13 / design.md 3.17 / tasks.md T21
 

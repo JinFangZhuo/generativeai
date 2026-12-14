@@ -6,6 +6,7 @@
 //                    "params": {"temperature": 1.0, "top_p": 0.95}}} (params is optional; when forwarding it overrides these two fields in the request body:
 //                    pi 1.5.1 does not send top_p, see T2 plan Task 7)
 //   FP_PROXY_PORT    listen port, default 8080 (0 = random port, for tests)
+//   FP_PROXY_HOST    listen address, default 0.0.0.0 (inside the container); set 127.0.0.1 when running on a dev machine so the LAN cannot borrow the key (T1 real run, ADR 022)
 // Only POST /<route>/chat/completions is allowed; everything else is 404. Rewrites model, removes web-search parameters and non-function tools,
 // drops the client authorization in favor of the route key; responses are streamed back as-is, unbuffered.
 // stdout gets one JSON log line per request (no request content or key); stderr only gets startup info and startup errors.
@@ -157,7 +158,7 @@ const server = createServer((req, res) => {
   });
 });
 
-server.listen(Number(process.env.FP_PROXY_PORT ?? 8080), "0.0.0.0", () => {
+server.listen(Number(process.env.FP_PROXY_PORT ?? 8080), process.env.FP_PROXY_HOST ?? "0.0.0.0", () => {
   process.stderr.write(`model-proxy listening on ${server.address().port}\n`);
 });
 

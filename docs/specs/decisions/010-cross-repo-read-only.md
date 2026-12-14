@@ -1,6 +1,6 @@
 # 010: Cross-repository access is read-only
 
-- **Status**: Confirmed
+- **Status**: Confirmed; partly revised by 018 (deferred; chat mode does a single repository first); partly revised by 019 (2026-11-29: task mode restores cross-repo localization, changing only one repository; coordinated multi-repo changes are still not done)
 - **Date**: 2026-11-08
 - **Related**: proposal.md R10 / design.md 3.10, 3.13, 3.16 / tasks.md T7, T10
 

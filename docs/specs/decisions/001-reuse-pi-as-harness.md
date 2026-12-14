@@ -1,6 +1,6 @@
 # 001: Reuse pi as the Agent Harness
 
-- **Status**: Confirmed
+- **Status**: Confirmed; the principle "capabilities pi already provides are not rebuilt" is revised by 018
 - **Date**: 2026-11-05
 - **Related**: proposal.md Sections 1, R1, R5, 3.2 / design.md Sections 1, 2
 
