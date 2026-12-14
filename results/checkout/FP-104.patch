@@ -1,0 +1,39 @@
+diff --git a/pricing.py b/pricing.py
+index bf94530..1c38c7d 100644
+--- a/pricing.py
++++ b/pricing.py
+@@ -7,7 +7,7 @@ def apply_discount(total, percent):
+     """Return the total after a percentage discount (0-100)."""
+     if not 0 <= percent <= 100:
+         raise ValueError("percent must be between 0 and 100")
+-    return round(total - percent, 2)
++    return round(total * (100 - percent) / 100, 2)
+ 
+ 
+ def add_tax(amount, rate=TAX_RATE):
+diff --git a/tests/test_coupon_bug.py b/tests/test_coupon_bug.py
+new file mode 100644
+index 0000000..c35d32e
+--- /dev/null
++++ b/tests/test_coupon_bug.py
+@@ -0,0 +1,20 @@
++import unittest
++
++from cart import Cart
++from pricing import apply_discount
++
++
++class CouponBugTests(unittest.TestCase):
++    """Regression tests for the coupon overcharge bug report."""
++
++    def test_percentage_coupon_on_250_order(self):
++        self.assertEqual(apply_discount(250.0, 10), 225.0)
++
++    def test_cart_total_with_coupon(self):
++        c = Cart()
++        c.add("chair", 250.0)
++        self.assertEqual(c.total(coupon_percent=10), 243.0)
++
++
++if __name__ == "__main__":
++    unittest.main()

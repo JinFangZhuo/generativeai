@@ -1,0 +1,183 @@
+1
+00:00:00,000 --> 00:00:03,958
+Welcome to ForgePilot.
+
+2
+00:00:04,042 --> 00:00:10,125
+Our team members are Jieming Chen
+and Fangzhuo Jin.
+
+3
+00:00:10,208 --> 00:00:17,292
+Here’s our ticket queue.
+Let’s pick up a new checkout issue.
+
+4
+00:00:17,375 --> 00:00:26,000
+I’ll load the coupon report,
+set its priority to high, and create the ticket.
+
+5
+00:00:26,083 --> 00:00:34,708
+The customer used a ten percent coupon
+on a two hundred fifty dollar order.
+
+6
+00:00:34,792 --> 00:00:41,375
+They paid fifteen dollars too much.
+Let’s find out why.
+
+7
+00:00:41,458 --> 00:00:49,042
+I’ll search the checkout code for the function
+that applies the discount.
+
+8
+00:00:49,125 --> 00:00:56,208
+Here’s the call in the cart.
+The discount runs before tax.
+
+9
+00:00:56,292 --> 00:01:03,375
+I’ll pin this line so we can refer to it later.
+
+10
+00:01:03,458 --> 00:01:11,583
+Now open the function itself.
+It subtracts ten dollars instead of ten percent.
+
+11
+00:01:11,667 --> 00:01:17,708
+Let’s save the calculation next to the call site.
+
+12
+00:01:17,792 --> 00:01:23,292
+Both snippets are now in the ticket notebook.
+
+13
+00:01:23,375 --> 00:01:31,458
+I can collapse the code into references
+to make room for my notes.
+
+14
+00:01:31,542 --> 00:01:40,667
+If I need the original line again,
+I can bring it back with one click.
+
+15
+00:01:40,750 --> 00:01:48,333
+I’ll leave a note for the reviewer
+about the order of operations.
+
+16
+00:01:48,417 --> 00:01:57,042
+Let’s start a repair on a separate copy.
+This example uses a scripted agent.
+
+17
+00:01:57,125 --> 00:02:04,208
+All six existing tests pass,
+even though the discount is wrong.
+
+18
+00:02:04,292 --> 00:02:15,500
+The agent can read the files on its own.
+It stops here because it wants to write a file.
+
+19
+00:02:15,583 --> 00:02:23,667
+The proposed tests check the discount itself
+and the final price after tax.
+
+20
+00:02:23,750 --> 00:02:31,333
+I’ll approve the tests first.
+The pricing change needs its own approval.
+
+21
+00:02:31,417 --> 00:02:41,083
+Here’s the exact line that would change.
+The new version scales the price by the percentage.
+
+22
+00:02:41,167 --> 00:02:47,208
+I’ll approve that edit and let the tests run.
+
+23
+00:02:47,292 --> 00:02:56,417
+The two new tests fail on the original code
+and pass on the updated copy.
+
+24
+00:02:56,500 --> 00:03:04,083
+I’ll check the rest of the suite too.
+All eight tests pass.
+
+25
+00:03:04,167 --> 00:03:10,708
+The patch touches two files.
+Here’s the new test file,
+
+26
+00:03:10,792 --> 00:03:15,833
+and here’s the one-line change to pricing.
+
+27
+00:03:15,917 --> 00:03:26,583
+One of my saved snippets is now out of date.
+Let’s open it before we hand this off.
+
+28
+00:03:26,667 --> 00:03:36,833
+The notebook shows the old and new lines.
+I’ll refresh the reference to keep the new one.
+
+29
+00:03:36,917 --> 00:03:46,042
+Now I can prepare a pull request draft
+from the ticket and the verified changes.
+
+30
+00:03:46,125 --> 00:03:53,708
+I’ll add a short summary for the reviewer
+and save the draft.
+
+31
+00:03:53,792 --> 00:04:02,917
+I can download the draft and the patch.
+Nothing gets pushed to the remote repository.
+
+32
+00:04:03,000 --> 00:04:10,083
+Back in the queue, the checkout ticket
+is ready for review.
+
+33
+00:04:10,167 --> 00:04:16,708
+Let’s switch repositories and find
+a saved ticket from SymPy.
+
+34
+00:04:16,792 --> 00:04:25,917
+This one has a matrix explorer.
+At size six, the original code throws an error.
+
+35
+00:04:26,000 --> 00:04:33,083
+Switch to the patched version,
+and the same input returns zero.
+
+36
+00:04:33,167 --> 00:04:41,792
+I’ll filter the tests by name
+to find the one that caught this bug.
+
+37
+00:04:41,875 --> 00:04:49,458
+The diff shows exactly where the function
+now returns the simplified value.
+
+38
+00:04:49,542 --> 00:04:57,625
+I’ll leave the patch and the test record
+here for the next reviewer.

@@ -1,0 +1,6 @@
+{
+  "name": "studio",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "playwright-core": "1.66.0" }
+}

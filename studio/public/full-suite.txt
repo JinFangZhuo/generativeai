@@ -1,0 +1,39 @@
+.....................................................................x.. [ 45%]
+............................................x............x..........x... [ 91%]
+.............                                                            [100%]
+============================== warnings summary ===============================
+sympy\core\basic.py:3
+  <base>\sympy\core\basic.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    from collections import Mapping, defaultdict
+
+sympy\core\containers.py:271
+  <base>\sympy\core\containers.py:271: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    class OrderedSet(collections.MutableSet):
+
+sympy\plotting\plot.py:28
+  <base>\sympy\plotting\plot.py:28: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    from collections import Callable
+
+sympy/matrices/tests/test_matrices.py::test_division
+  <base>\sympy\matrices\common.py:2026: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    if not isinstance(other, collections.Iterable):
+
+sympy/matrices/tests/test_matrices.py::test_refine
+  <base>\sympy\assumptions\sathandlers.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    from collections import MutableMapping, defaultdict
+
+sympy/matrices/tests/test_matrices.py::test_hash
+  <base>\sympy\matrices\tests\test_matrices.py:2580: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    assert not isinstance(cls.eye(1), collections.Hashable)
+
+sympy/matrices/tests/test_matrices.py: 12 warnings
+  <base>\sympy\core\sympify.py:61: DeprecationWarning: np.asscalar(a) is deprecated since NumPy v1.16, use a.item() instead
+    return func(np.asscalar(a))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+XFAIL sympy/matrices/tests/test_matrices.py::test_eigen_vects
+XFAIL sympy/matrices/tests/test_matrices.py::test_issue_3959
+XFAIL sympy/matrices/tests/test_matrices.py::test_issue_3979
+XFAIL sympy/matrices/tests/test_matrices.py::test_pinv_rank_deficient
+153 passed, 4 xfailed, 18 warnings in 22.82s

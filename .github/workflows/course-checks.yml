@@ -1,0 +1,47 @@
+name: ForgePilot checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install and compile
+        run: |
+          npm install --global pnpm@10.34.9
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm typecheck
+          pnpm build
+      - name: Engine and workbench
+        run: |
+          pnpm exec vitest run --maxWorkers=4 --minWorkers=1
+          pnpm test:workbench
+          pnpm test:verification
+          pnpm test:checkout
+      - name: Verify evidence and compare simulation algorithms
+        run: |
+          pnpm verify:results
+          python scripts/offline-compaction/replay.py
+          python scripts/offline-compaction/benchmark.py --repeats 1
+      - name: Test analysis scripts
+        run: |
+          python -m pip install pytest==8.4.2
+          if ! command -v zstd > /dev/null; then sudo apt-get update && sudo apt-get install -y zstd; fi
+          python -m pytest -q eval/tests/test_offline_compaction*.py

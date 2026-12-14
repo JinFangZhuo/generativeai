@@ -1,0 +1,61 @@
+{
+  "none": {
+    "total_yuan": 148.04,
+    "per_traj_p50": 0.221,
+    "peak_p50": 40847,
+    "peak_p95": 92679,
+    "peak_max": 149646,
+    "mean_ctx": 29748,
+    "share_req_over_32k": 0.358,
+    "share_req_over_64k": 0.077
+  },
+  "dedup": {
+    "total_yuan": 141.71,
+    "per_traj_p50": 0.214,
+    "peak_p50": 38273,
+    "peak_p95": 85119,
+    "peak_max": 127919,
+    "mean_ctx": 28267,
+    "share_req_over_32k": 0.335,
+    "share_req_over_64k": 0.06
+  },
+  "fold_close": {
+    "total_yuan": 79.79,
+    "per_traj_p50": 0.134,
+    "peak_p50": 19202,
+    "peak_p95": 41216,
+    "peak_max": 99800,
+    "mean_ctx": 10515,
+    "share_req_over_32k": 0.03,
+    "share_req_over_64k": 0.002
+  },
+  "fold_dedup": {
+    "total_yuan": 77.14,
+    "per_traj_p50": 0.13,
+    "peak_p50": 18284,
+    "peak_p95": 38879,
+    "peak_max": 97306,
+    "mean_ctx": 10061,
+    "share_req_over_32k": 0.024,
+    "share_req_over_64k": 0.001
+  },
+  "fold_late": {
+    "total_yuan": 133.4,
+    "per_traj_p50": 0.221,
+    "peak_p50": 40847,
+    "peak_p95": 65414,
+    "peak_max": 99800,
+    "mean_ctx": 25391,
+    "share_req_over_32k": 0.306,
+    "share_req_over_64k": 0.002
+  },
+  "_params": {
+    "hit": 0.1,
+    "miss": 0.8,
+    "out": 2.7,
+    "summary": 150,
+    "min_run": 3,
+    "late_at": 65536,
+    "trajectories": 498
+  }
+}

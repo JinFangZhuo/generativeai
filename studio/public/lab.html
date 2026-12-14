@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Repair lab · ForgePilot</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <a href="workbench.html" class="logo"
+        ><svg viewBox="0 0 36 36" width="34">
+          <path fill="#71f1c5" d="M3 9 31 3 27 11 11 15 8 21 24 17 20 25 4 29 1 35 1 14Z" /></svg
+        >ForgePilot</a
+      ><span class="tag">Repair lab</span><a class="case" href="index.html">SymPy case study ↗</a>
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <div class="eyebrow">CHECKOUT &nbsp; / &nbsp; BUGGY-SHOP</div>
+          <h1>Percentage coupon overcharges customers</h1>
+        </div>
+        <div class="cta">
+          <span id="mode"></span><button id="start" class="primary">▶ &nbsp; Start repair</button>
+        </div>
+      </div>
+      <nav>
+        <button data-view="sim">Simulator</button><button data-view="review">Tool review</button
+        ><button data-view="tests">Verification</button><button data-view="compare">Compare runs</button>
+        <select id="history" aria-label="Run history"></select>
+      </nav>
+      <div id="alerts" role="alert"></div>
+      <div id="panel"></div>
+    </main>
+    <script src="lab-core.js"></script>
+    <script src="lab-runs.js"></script>
+    <script src="lab.js"></script>
+  </body>
+</html>

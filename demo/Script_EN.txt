@@ -1,0 +1,56 @@
+ForgePilot | Jieming Chen and Fangzhuo Jin
+Read at the listed time. Each caption appears about one second earlier.
+
+Open a ticket
+00:01.1   Welcome to ForgePilot.
+00:05.1   Our team members are Jieming Chen and Fangzhuo Jin.
+00:11.3   Here’s our ticket queue. Let’s pick up a new checkout issue.
+00:18.5   I’ll load the coupon report, set its priority to high, and create the ticket.
+00:27.2   The customer used a ten percent coupon on a two hundred fifty dollar order.
+00:35.9   They paid fifteen dollars too much. Let’s find out why.
+
+Find the code
+00:42.5   I’ll search the checkout code for the function that applies the discount.
+00:50.2   Here’s the call in the cart. The discount runs before tax.
+00:57.4   I’ll pin this line so we can refer to it later.
+01:04.5   Now open the function itself. It subtracts ten dollars instead of ten percent.
+01:12.8   Let’s save the calculation next to the call site.
+
+Organize the investigation
+01:18.9   Both snippets are now in the ticket notebook.
+01:24.5   I can collapse the code into references to make room for my notes.
+01:32.6   If I need the original line again, I can bring it back with one click.
+01:41.8   I’ll leave a note for the reviewer about the order of operations.
+
+Review tool requests
+01:49.5   Let’s start a repair on a separate copy. This example uses a scripted agent.
+01:58.2   All six existing tests pass, even though the discount is wrong.
+02:05.4   The agent can read the files on its own. It stops here because it wants to write a file.
+02:16.7   The proposed tests check the discount itself and the final price after tax.
+02:24.8   I’ll approve the tests first. The pricing change needs its own approval.
+02:32.5   Here’s the exact line that would change. The new version scales the price by the percentage.
+02:42.2   I’ll approve that edit and let the tests run.
+
+Verify the patch
+02:48.4   The two new tests fail on the original code and pass on the updated copy.
+02:57.6   I’ll check the rest of the suite too. All eight tests pass.
+03:05.2   The patch touches two files. Here’s the new test file,
+03:11.9   and here’s the one-line change to pricing.
+03:17.0   One of my saved snippets is now out of date. Let’s open it before we hand this off.
+
+Refresh and prepare a draft
+03:27.8   The notebook shows the old and new lines. I’ll refresh the reference to keep the new one.
+03:38.0   Now I can prepare a pull request draft from the ticket and the verified changes.
+03:47.2   I’ll add a short summary for the reviewer and save the draft.
+03:54.9   I can download the draft and the patch. Nothing gets pushed to the remote repository.
+
+Review another ticket
+04:04.1   Back in the queue, the checkout ticket is ready for review.
+04:11.2   Let’s switch repositories and find a saved ticket from SymPy.
+04:17.9   This one has a matrix explorer. At size six, the original code throws an error.
+04:27.1   Switch to the patched version, and the same input returns zero.
+
+Inspect the evidence
+04:34.2   I’ll filter the tests by name to find the one that caught this bug.
+04:43.0   The diff shows exactly where the function now returns the simplified value.
+04:50.6   I’ll leave the patch and the test record here for the next reviewer.

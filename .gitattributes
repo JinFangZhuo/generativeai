@@ -1,1 +1,7 @@
 tests/fixtures/** text eol=lf
+console/fixtures/** text eol=lf
+studio/public/*.txt text eol=lf
+*.patch -text whitespace=-blank-at-eol,-blank-at-eof
+*.diff -text whitespace=-blank-at-eol,-blank-at-eof
+*.mp4 binary
+*.gz binary

@@ -6,6 +6,7 @@
  * Binds to 127.0.0.1 only. Launches runs through the repo's own spawnRunner/EngineClient,
  * answers intercept/confirm requests from the browser, and serves eval/traces read-only.
  */
+import { isTestPath, judge, parseTests, type TestRun, type Verdict } from "./verification.js";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
@@ -22,8 +23,8 @@ const TRACES = join(ROOT, "eval", "traces");
 const SAMPLE_REPO = join(ROOT, "tests", "fixtures", "sample-repo");
 const RUNNER_DIST = join(ROOT, "packages", "engine-runner", "dist", "main.js");
 const RUNNER_SRC = join(ROOT, "packages", "engine-runner", "src", "main.ts");
-const TOOLS = ["read", "bash", "powershell", "edit", "write", "grep", "find", "ls"];
-const READ_ONLY = new Set(["read", "grep", "find", "ls"]);
+const TOOLS = ["read", "search", "edit", "write", "bash"];
+const READ_ONLY = new Set(["read", "search"]);
 const THINKING = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 const { values: cli } = parseArgs({ options: { port: { type: "string", default: "5178" } } });
@@ -61,13 +62,25 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
 }
+class InputError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
 async function body(req: IncomingMessage): Promise<any> {
-  let raw = "";
+  const chunks: Buffer[] = [];
+  let bytes = 0;
   for await (const c of req) {
-    raw += c;
-    if (raw.length > 1_000_000) throw new Error("request body too large");
+    bytes += c.length;
+    if (bytes > 1_000_000) throw new InputError(413, "request body too large");
+    chunks.push(c);
   }
-  return raw ? JSON.parse(raw) : {};
+  if (!bytes) return {};
+  let parsed;
+  try { parsed = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+  catch { throw new InputError(400, "invalid JSON"); }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new InputError(400, "expected a JSON object");
+  }
+  return parsed;
 }
 /** Merge consecutive text.delta events so timelines stay small */
 function compact(events: SequencedEvent[]): SequencedEvent[] {
@@ -216,7 +229,6 @@ function demoScript(): ScriptedTurn[] {
   const words = (s: string) => s.match(/\S+\s*/g) ?? [s];
   // one scripted turn per model request; a plain-text turn ends the run, so only the last one is text
   return [
-    { kind: "toolCall", name: "ls", args: { path: "." }, id: "demo-ls", chunkDelayMs: 30 },
     { kind: "toolCall", name: "read", args: { path: "README.md" }, id: "demo-readme", chunkDelayMs: 30 },
     { kind: "toolCall", name: "read", args: { path: "orders.py" }, id: "demo-read", chunkDelayMs: 30 },
     {
@@ -256,6 +268,7 @@ async function startRun(o: {
   jobId?: string;
 }): Promise<Run> {
   const id = `run-${++runSeq}`;
+  if (!o.demo && !o.tools.some(t => TOOLS.includes(t))) throw new Error("Select at least one supported tool");
   const scratch = mkdtempSync(join(tmpdir(), "fp-console-"));
   mkdirSync(join(scratch, "sessions"));
   let workDir = o.workDir ?? "";
@@ -291,7 +304,7 @@ async function startRun(o: {
     modelsPath = join(scratch, "models.json");
     writeFileSync(modelsPath, JSON.stringify(fakeModelsJson(run.fake.baseUrl)));
     model = { provider: "fake", id: "fake-model" };
-    tools = Array.from(new Set([...tools, ...(o.forceTools ?? ["ls", "read", "write"])]));
+    tools = Array.from(new Set([...tools, ...(o.forceTools ?? ["read", "write"])]));
   } else {
     if (!workDir || !isAbsolute(workDir) || !existsSync(workDir) || !statSync(workDir).isDirectory()) throw new Error("Working directory must be an existing absolute path");
     if (!modelsPath || !existsSync(modelsPath)) throw new Error("models.json path does not exist");
@@ -397,26 +410,10 @@ const runSummary = (r: Run) => ({
 const BUGGY_REPO = join(import.meta.dirname, "fixtures", "buggy-shop");
 const DEMO_BUG =
   "Customers with a percentage coupon are overcharged. A 10% coupon on a $250.00 order should bring the price to $225.00 before tax, but checkout shows $240.00.";
-const DEMO_TEST_CMD = "python -m unittest discover -s tests -v";
+const DEMO_TEST_CMD = (process.platform === "win32" ? "python" : "python3") + " -m unittest discover -s tests -v";
 const IGNORE_DIRS = new Set(["node_modules", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache", ".tox", "dist", "build"]);
 const DIFF_EXCLUDES = [":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc", ":(exclude,glob)**/.pytest_cache/**"];
 
-type TestStatus = "pass" | "fail" | "error" | "skip";
-interface TestRun {
-  cmd: string;
-  exitCode: number | null;
-  timedOut: boolean;
-  durationMs: number;
-  output: string;
-  tests: Record<string, TestStatus>;
-}
-interface Verdict {
-  fixed: boolean;
-  checks: { label: string; ok: boolean; detail?: string }[];
-  reproTests: string[];
-  regressions: string[];
-  changedFiles: string[];
-}
 type StepKey = "pull" | "baseline" | "agent" | "verify" | "review";
 type StepState = "pending" | "active" | "done" | "failed" | "skipped";
 type JobStatus = "running" | "fixed" | "not_fixed" | "error" | "cancelled";
@@ -507,32 +504,6 @@ function runTests(cmd: string, cwd: string, timeoutMs = 300_000): Promise<TestRu
   });
 }
 
-/** Per-test results from `python -m unittest -v` or `pytest -v` output; empty when the format is unknown */
-function parseTests(out: string): Record<string, TestStatus> {
-  const res: Record<string, TestStatus> = {};
-  const lines = out.split(/\r?\n/);
-  const map = (s: string): TestStatus | undefined =>
-    /^ok\b|^PASSED/.test(s) ? "pass" : /^FAIL|^FAILED/.test(s) ? "fail" : /^ERROR/.test(s) ? "error" : /^skipped|^SKIPPED/.test(s) ? "skip" : undefined;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]!;
-    const py = /^(\S+::\S+)\s+(PASSED|FAILED|ERROR|SKIPPED)/.exec(l);
-    if (py) {
-      res[py[1]!] = map(py[2]!)!;
-      continue;
-    }
-    const ut = /^(\w+) \(([\w.]+)\)/.exec(l);
-    if (!ut || ut[2] === "unittest.loader._FailedTest") continue;
-    const id = ut[2]!.endsWith("." + ut[1]) ? ut[2]! : `${ut[2]}.${ut[1]}`;
-    // status is on the same line, or on the next line when the test has a docstring
-    const tail = /\.\.\. (.+)$/.exec(l) ?? /\.\.\. (.+)$/.exec(lines[i + 1] ?? "");
-    const st = tail ? map(tail[1]!) : undefined;
-    if (st) res[id] = st;
-  }
-  return res;
-}
-
-const isTestPath = (f: string) => /(^|\/)(tests?|__tests__|spec)\//.test(f) || /(^|\/)test_[^/]*\.py$|_test\.(py|go)$|\.(test|spec)\.[cm]?[jt]sx?$/.test(f);
-
 function diffOf(ws: string) {
   gitIn(ws, "add", "-A", "--", ".", ...DIFF_EXCLUDES);
   const diff = gitIn(ws, "diff", "--cached", "--no-color", "HEAD");
@@ -605,7 +576,7 @@ function fixScript(): ScriptedTurn[] {
     "",
   ].join("\n");
   return [
-    { kind: "toolCall", name: "ls", args: { path: "." }, id: "fix-ls", chunkDelayMs: 25 },
+    { kind: "toolCall", name: "read", args: { path: "README.md" }, id: "fix-readme", chunkDelayMs: 25 },
     { kind: "toolCall", name: "read", args: { path: "cart.py" }, id: "fix-read-cart", chunkDelayMs: 25 },
     { kind: "toolCall", name: "read", args: { path: "pricing.py" }, id: "fix-read-pricing", chunkDelayMs: 25 },
     { kind: "toolCall", name: "read", args: { path: "tests/test_pricing.py" }, id: "fix-read-tests", chunkDelayMs: 25 },
@@ -613,7 +584,7 @@ function fixScript(): ScriptedTurn[] {
     {
       kind: "toolCall",
       name: "edit",
-      args: { path: "pricing.py", edits: [{ oldText: "    return round(total - percent, 2)", newText: "    return round(total * (100 - percent) / 100, 2)" }] },
+      args: { path: "pricing.py", oldText: "    return round(total - percent, 2)", newText: "    return round(total * (100 - percent) / 100, 2)" },
       id: "fix-edit",
       chunkDelayMs: 25,
     },
@@ -630,38 +601,6 @@ function fixScript(): ScriptedTurn[] {
   ];
 }
 
-function judge(j: FixJob, after: TestRun, repro: TestRun | undefined, files: { status: string; path: string }[]): Verdict {
-  const base = j.baseline!;
-  const testFiles = files.filter((f) => f.status[0] !== "D" && isTestPath(f.path)).map((f) => f.path);
-  const parsed = Object.keys(after.tests).length > 0;
-  const newTests = Object.keys(after.tests).filter((t) => !(t in base.tests));
-  const regressions = Object.entries(base.tests)
-    .filter(([t, s]) => s === "pass" && after.tests[t] !== "pass")
-    .map(([t]) => `${t} (${after.tests[t] ?? "missing"})`);
-  const reproFails = repro ? (parsed && newTests.length ? newTests.some((t) => repro.tests[t] !== "pass") && repro.exitCode !== 0 : repro.exitCode !== 0) : false;
-  const newPass = newTests.every((t) => after.tests[t] === "pass");
-  const suiteOk = after.exitCode === 0 && !after.timedOut;
-  const codeFiles = files.filter((f) => !isTestPath(f.path)).map((f) => f.path);
-  const short = (t: string) => t.split(/[.:]+/).at(-1) ?? t;
-  const checks = [
-    { label: "Agent added or changed a test", ok: testFiles.length > 0, detail: testFiles.join(", ") || "no test file changed" },
-    {
-      label: "New test fails on the original code",
-      ok: reproFails,
-      detail: !repro ? "nothing to check" : parsed && newTests.length ? newTests.map((t) => `${short(t)}: ${repro.tests[t] ?? "error"}`).join("; ") : `exit code ${repro.exitCode}`,
-    },
-    { label: "Code under test was changed", ok: codeFiles.length > 0, detail: codeFiles.join(", ") || "only tests changed" },
-    { label: "New test passes on the fixed code", ok: suiteOk && newPass, detail: parsed && newTests.length ? newTests.map((t) => `${short(t)}: ${after.tests[t]}`).join("; ") : `exit code ${after.exitCode}` },
-    { label: "Full test suite passes", ok: suiteOk, detail: after.timedOut ? "timed out" : `exit code ${after.exitCode}` },
-    {
-      label: "No regressions",
-      ok: regressions.length === 0,
-      detail: regressions.length ? regressions.join(", ") : `${Object.values(base.tests).filter((s) => s === "pass").length} previously passing test(s) still pass`,
-    },
-  ];
-  return { fixed: checks.every((c) => c.ok), checks, reproTests: newTests, regressions, changedFiles: files.map((f) => f.path) };
-}
-
 async function startFixJob(o: Omit<FixJob, "id" | "createdAt" | "status" | "workDir" | "steps" | "rounds" | "diff" | "listeners" | "cancelled">): Promise<FixJob> {
   if (o.demo && o.source.kind !== "demo") throw new Error("The scripted demo model only knows the built-in demo repo. Pick a real model for other repos.");
   if (o.source.kind === "git" && !/^(https?:\/\/|git@|ssh:\/\/)\S+$/.test(o.source.value.trim())) throw new Error("Enter a git URL (https://… or git@…)");
@@ -671,6 +610,7 @@ async function startFixJob(o: Omit<FixJob, "id" | "createdAt" | "status" | "work
   }
   if (!o.testCmd.trim()) throw new Error("Test command is required");
   if (!o.demo) {
+    if (!o.tools.length) throw new Error("Select at least one supported tool");
     if (!o.modelsPath || !existsSync(o.modelsPath)) throw new Error("models.json path does not exist");
     if (!o.model.provider || !o.model.id) throw new Error("Choose a model");
   }
@@ -742,7 +682,7 @@ async function startFixJob(o: Omit<FixJob, "id" | "createdAt" | "status" | "work
           thinking: j.thinking,
           approval: j.approval,
           script: j.demo ? fixScript() : undefined,
-          forceTools: ["ls", "read", "write", "edit"],
+          forceTools: ["read", "write", "edit"],
           jobId: j.id,
         });
         j.currentRun = run;
@@ -775,7 +715,7 @@ async function startFixJob(o: Omit<FixJob, "id" | "createdAt" | "status" | "work
           }
           round.repro = await runTests(j.testCmd, reproDir);
         }
-        round.verdict = judge(j, round.after, round.repro, files);
+        round.verdict = judge(j.baseline, round.after, round.repro, files);
         step(j, "verify", round.verdict.fixed ? "done" : "failed", round.verdict.fixed ? "All checks passed" : `${round.verdict.checks.filter((c) => !c.ok).length} check(s) failed`);
         if (round.verdict.fixed) {
           step(j, "review", "done", `${files.length} file(s) changed`);
@@ -874,7 +814,7 @@ const server = createServer(async (req, res) => {
           workDir: b.workDir,
           modelsPath: b.modelsPath,
           model: b.model,
-          tools: Array.isArray(b.tools) ? b.tools : ["read", "grep", "find", "ls"],
+          tools: Array.isArray(b.tools) ? b.tools : ["read", "search"],
           thinking: String(b.thinking ?? "off"),
           approval: (["manual", "readonly", "all"].includes(b.approval) ? b.approval : "manual") as Approval,
         });
@@ -984,7 +924,7 @@ const server = createServer(async (req, res) => {
     }
     send(res, 404, { error: "not found" });
   } catch (e) {
-    if (!res.headersSent) send(res, 500, { error: (e as Error).message });
+    if (!res.headersSent) send(res, e instanceof InputError ? e.status : 500, { error: (e as Error).message });
   }
 });
 

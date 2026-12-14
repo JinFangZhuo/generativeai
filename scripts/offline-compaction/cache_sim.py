@@ -72,36 +72,36 @@ def dups(hashes, blocks):
 
 
 def simulate(base, blocks, completions, seg, dup, strategy, a):
-    """blocks[j]: tokens appended after step j; the context of request i = base + the retained part of blocks[:i]."""
-    if strategy not in ("dedup", "fold_dedup"):
-        dup = set()
-    size = lambda k: REF if k in dup else blocks[k]
-    folded, prev, sizes = set(), [], []
-    cost = out_extra = 0.0
+    """Stream contiguous phase IDs. Each closed phase becomes one summary at most once."""
+    dedup = strategy in ("dedup", "fold_dedup")
+    eager = strategy in ("fold_close", "fold_dedup")
+    folded = active_start = active_size = previous = 0
+    late_size = base
+    cost, sizes = 0.0, []
     for i in range(len(completions)):
-        new = set()
+        shared = previous
+        total = base
         if i:
-            ended = {seg[k] for k in range(i - 1)} - {seg[i - 1]}  # the segment of the latest step i-1 has not ended yet
-            if strategy in ("fold_close", "fold_dedup"):
-                new = ended - folded
-            elif strategy == "fold_late":
-                cur = base + sum(a.summary if seg[k] in folded else size(k) for k in range(i))
-                new = ended - folded if cur > a.late_at else set()
-        out_extra += len(new) * a.summary
-        folded |= new
-        ctx, done = [("base", base)], set()
-        for k in range(i):
-            if seg[k] in folded:
-                if seg[k] not in done:
-                    ctx.append((("sum", seg[k]), a.summary)); done.add(seg[k])
-            else:
-                ctx.append(((k, k in dup), size(k)))
-        total = sum(t for _, t in ctx)
-        c = cached(prev, ctx)
-        cost += c * a.hit + (total - c) * a.miss
+            k = i - 1
+            if k and seg[k] != seg[k - 1]:
+                active_start, active_size = k, 0
+            block = REF if dedup and k in dup else blocks[k]
+            active_size += block
+            total = previous + block
+            # The published late trigger charges a placeholder per folded block.
+            # Billing below uses one summary per phase, as in the original model.
+            late_size += block
+            if seg[k] > folded and (eager or (strategy == "fold_late" and late_size > a.late_at)):
+                # Only the base and earlier summaries precede the first replaced block.
+                shared = base + folded * a.summary
+                folded = seg[k]
+                late_size = base + active_start * a.summary + active_size
+                total = base + folded * a.summary + active_size
+        hit = shared - shared % 256 if shared >= 1024 else 0
+        cost += hit * a.hit + (total - hit) * a.miss
         sizes.append(total)
-        prev = ctx
-    cost += (sum(completions) + out_extra) * a.out
+        previous = total
+    cost += (sum(completions) + folded * a.summary) * a.out
     return cost / 1e6, sizes
 
 
@@ -133,6 +133,11 @@ def main():
     ap.add_argument("--late-at", type=int, default=65536)
     a = ap.parse_args()
     trajs, _ = gr.load_oa(a.arm, fn=trajectory)
+    json.dump(evaluate(trajs, a), __import__("sys").stdout, ensure_ascii=False, indent=1)
+
+
+def evaluate(trajs, a):
+    """Compare all policies on the same sequences of request sizes."""
     res = {}
     for st in STRATEGIES:
         costs, peaks, all_sizes = [], [], []
@@ -147,7 +152,7 @@ def main():
                    "share_req_over_32k": round(sum(x > 32768 for x in all_sizes) / len(all_sizes), 3),
                    "share_req_over_64k": round(sum(x > 65536 for x in all_sizes) / len(all_sizes), 3)}
     res["_params"] = vars(a) | {"trajectories": len(trajs)}
-    json.dump(res, __import__("sys").stdout, ensure_ascii=False, indent=1)
+    return res
 
 
 if __name__ == "__main__":

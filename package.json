@@ -5,6 +5,12 @@
   "engines": { "node": ">=22.19.0" },
   "packageManager": "pnpm@10.34.9",
   "scripts": {
+    "start": "node studio/server.mjs",
+    "test:verification": "node --import tsx --test studio/verification.test.mjs",
+    "verify:results": "node scripts/verify-results.mjs",
+    "test:checkout": "node --test studio/checkout.test.mjs",
+    "test:workbench": "node --test studio/lab.test.cjs studio/workbench.test.cjs",
+    "test:browser": "node studio/check-workbench.mjs && node studio/test.mjs",
     "test": "vitest run",
     "typecheck": "tsc -b packages/engine-protocol packages/engine-runner packages/engine-client && tsc -p tsconfig.json",
     "build": "tsc -b packages/engine-protocol packages/engine-runner packages/engine-client",

@@ -13,7 +13,7 @@ const icon = {
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
   bash: '<path d="M4 17l6-6-6-6"/><path d="M12 19h8"/>',
   powershell: '<path d="M4 17l6-6-6-6"/><path d="M12 19h8"/>',
-  grep: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   find: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   ls: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
@@ -93,7 +93,7 @@ async function fixFormView() {
   const { jobs, demo: DEMO } = await api("/api/fix");
   const saved = JSON.parse(localStorage.getItem(FIX_KEY) ?? "{}");
   const runForm = JSON.parse(localStorage.getItem(FORM_KEY) ?? "{}");
-  const shell = INFO.platform === "win32" ? "powershell" : "bash";
+  const shell = "bash";
   const st = {
     kind: saved.kind ?? "demo",
     value: saved.value ?? "",
@@ -102,7 +102,7 @@ async function fixFormView() {
     demo: saved.demo ?? !INFO.defaultModelsPath,
     modelsPath: saved.modelsPath || runForm.modelsPath || INFO.defaultModelsPath || "",
     model: saved.model ?? runForm.model ?? "",
-    tools: saved.tools ?? ["read", "ls", "edit", "write", shell],
+    tools: saved.tools ?? ["read", "search", "edit", "write", shell],
     approval: saved.approval ?? "readonly",
     maxRounds: saved.maxRounds ?? 3,
     thinking: saved.thinking ?? "off",
@@ -131,7 +131,7 @@ async function fixFormView() {
           <div id="real">
             <div class="field"><label>pi models.json</label><div class="inline"><input type="text" id="modelsPath" placeholder="C:\\path\\to\\models.json" /><button type="button" class="btn" id="load">Load models</button></div></div>
             <div class="field"><label>Model</label><select id="model"><option value="">Load a models.json first</option></select></div>
-            <div class="field"><label>Tools</label><div class="chips" id="tools"></div><span class="hint">ls, read, write and edit are always on. Add <code>${shell}</code> so the agent can run the tests itself.</span></div>
+            <div class="field"><label>Tools</label><div class="chips" id="tools"></div><span class="hint">Read, write and edit are always on. Add <code>${shell}</code> so the agent can run the tests itself.</span></div>
           </div>
           <div class="field" style="flex-direction:row;gap:24px;flex-wrap:wrap">
             <div style="display:flex;flex-direction:column;gap:6px"><span class="label">Approval policy</span><div class="seg" id="approval"></div></div>
@@ -177,7 +177,7 @@ async function fixFormView() {
       ? "No API key needed. A scripted model drives the real engine through a full fix. The tests and the verdict are real."
       : "Uses a pi models.json, e.g. your GPT setup. Works with the demo repo, a git URL or a local folder.";
     $("#real", el).style.display = st.demo ? "none" : "";
-    const always = new Set(["ls", "read", "write", "edit"]);
+    const always = new Set(["read", "write", "edit"]);
     $("#tools", el).innerHTML = INFO.tools.map((t) => `<span class="chip ${st.tools.includes(t) || always.has(t) ? "on" : ""} ${INFO.readOnlyTools.includes(t) ? "" : "danger"}" data-t="${t}" ${always.has(t) ? "disabled" : ""}>${t}</span>`).join("");
     $("#approval", el).innerHTML = Object.entries(approvals).map(([k, l]) => `<button type="button" data-v="${k}" class="${k === st.approval ? "on" : ""}">${l}</button>`).join("");
   };
@@ -386,14 +386,14 @@ function newRunView() {
     workDir: saved.workDir || INFO.defaultWorkDir || "",
     modelsPath: saved.modelsPath || INFO.defaultModelsPath || "",
     model: saved.model ?? "",
-    tools: saved.tools ?? ["read", "grep", "find", "ls"],
+    tools: saved.tools ?? ["read", "search"],
     thinking: saved.thinking ?? "off",
     approval: saved.approval ?? "manual",
     models: [],
   };
   const approvals = {
     manual: ["Ask for every tool", "Every tool call pauses until you allow or block it."],
-    readonly: ["Auto-allow read-only", "read, grep, find and ls run immediately; anything that can change files asks you first."],
+    readonly: ["Auto-allow read-only", "Read and search run immediately. anything that can change files asks you first."],
     all: ["Allow everything", "No approvals. Only use this in a disposable working directory."],
   };
 
@@ -451,7 +451,7 @@ function newRunView() {
     $("#mode-desc", el).textContent = st.demo ? "No API key needed. Runs the real engine against a scripted model on a sandbox copy of the sample repo." : "Uses a pi models.json (the same file the runner takes with --models). API keys stay on this machine.";
     $("#real", el).style.display = st.demo ? "none" : "";
     $("#demo-note", el).style.display = st.demo ? "" : "none";
-    const forced = st.demo ? new Set(["ls", "read", "write"]) : new Set();
+    const forced = st.demo ? new Set(["read", "write"]) : new Set();
     $("#tools", el).innerHTML = INFO.tools
       .map((t) => {
         const on = st.tools.includes(t) || forced.has(t);
@@ -459,7 +459,7 @@ function newRunView() {
         return `<span class="chip ${on ? "on" : ""} ${danger ? "danger" : ""}" data-t="${t}" ${forced.has(t) ? "disabled" : ""}>${t}</span>`;
       })
       .join("");
-    $("#tools-hint", el).textContent = st.demo ? "The demo script needs ls, read and write. Amber tools can change files or run commands." : "Amber tools can change files or run commands.";
+    $("#tools-hint", el).textContent = st.demo ? "The demo script needs read and write. Amber tools can change files or run commands." : "Amber tools can change files or run commands.";
     $("#approval", el).innerHTML = Object.entries(approvals).map(([k, [l]]) => `<button type="button" data-v="${k}" class="${k === st.approval ? "on" : ""}">${l}</button>`).join("");
     $("#approval-desc", el).textContent = approvals[st.approval][1];
   };

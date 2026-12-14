@@ -1,0 +1,21 @@
+{
+  "source": "ForgePilot Console / pi · scripted replay of Codex patch",
+  "instance": "sympy__sympy-13877",
+  "status": "settled",
+  "createdAt": "2026-12-12T21:01:14.339Z",
+  "actions": [
+    {
+      "tool": "read",
+      "callId": "inspect-test"
+    },
+    {
+      "tool": "read",
+      "callId": "inspect-bareiss"
+    },
+    {
+      "tool": "edit",
+      "callId": "return-result"
+    }
+  ],
+  "verifiedFile": "sympy/matrices/matrices.py"
+}

@@ -1,0 +1,9 @@
+--- a/sympy/matrices/matrices.py
++++ b/sympy/matrices/matrices.py
+@@ -209,5 +209,5 @@
+                 ret = (pivot_val*tmp_mat[i, j + 1] - mat[pivot_pos, j + 1]*tmp_mat[i, 0]) / cumm
+                 if not ret.is_Atom:
+-                    cancel(ret)
++                    return cancel(ret)
+                 return ret
+ 

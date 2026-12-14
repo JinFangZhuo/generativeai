@@ -4,7 +4,7 @@
 
 ## 1. Background
 
-The author is applying for AI Agent development and LLM application development roles at major Chinese internet companies. After sending out resumes there has been no response, and it is impossible to tell whether the cause is insufficient project depth or insufficient headcount (HC). The purpose of this project is to build something that can withstand deep interview questioning, so that at least "insufficient project depth" can be ruled out. The author is applying for a winter-break internship and needs to present an MVP **before 2026-12-15** (interview timing, `decisions/018-server-deployment-enterprise-identity-agent-core.md`; this replaces the v0.5 originally planned for the end of November).
+A coding agent can propose a plausible repair even when the original tests miss the defect. ForgePilot connects a reported issue to a reviewable patch, records the decisions that authorized changes, and checks the repair against both new and existing tests. The research component examines how to control context growth during longer tasks.
 
 ### Product positioning
 

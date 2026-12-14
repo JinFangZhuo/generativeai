@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ForgePilot · Workbench</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="workbench.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <a class="brand" href="#queue"
+          ><svg viewBox="0 0 36 36"><path d="M3 9 31 3 27 11 11 15 8 21 24 17 20 25 4 29 1 35 1 14Z" /></svg
+          >ForgePilot</a
+        >
+        <nav id="nav"></nav>
+        <div class="foot">
+          <div class="avatars"><b>JC</b><b>FJ</b></div>
+          Jieming Chen<br />Fangzhuo Jin
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div id="crumb"></div>
+          <div class="row">
+            <button id="play">▷ &nbsp; Watch demo</button><span class="online" id="connection"></span>
+          </div>
+        </header>
+        <div id="view"></div>
+      </main>
+    </div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="shop.js"></script>
+    <script src="lab-core.js"></script>
+    <script src="lab-runs.js"></script>
+    <script src="ticket-tools.js"></script>
+    <script src="workbench.js"></script>
+    <script src="actions.js"></script>
+  </body>
+</html>

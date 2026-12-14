@@ -25,25 +25,25 @@ The agent's word does not count. After each round the console runs the test comm
 1. On the fixed workspace: the full suite must pass (exit code 0), and the agent's new tests must pass.
 2. On a copy of the **original** code with only the agent's new or changed test files added: those tests must fail there. This proves they reproduce the bug.
 
-Every test that passed in the baseline must still pass, and some non-test code must have changed. Per-test results are parsed from `unittest -v` and `pytest -v` output. With other runners only exit codes are checked. The job stops when all checks pass, when the round limit is reached, or when a round leaves the code unchanged (no progress). In those last two cases it is handed to a person.
+Every test that passed in the baseline must still pass, and some non-test code must have changed. Per-test results are parsed from `unittest -v` and `pytest -v` output. The reproduction run must exit with code 1. When individual results are available, a new test must explicitly fail and then pass. A skipped test, a missing result or a timeout cannot establish the failure. Other runners provide only exit-code evidence. The job stops when all checks pass, when the round limit is reached, or when a round leaves the code unchanged (no progress). In those last two cases it is handed to a person.
 
 - **Scripted demo**: needs no API key. A scripted model drives the real engine on `buggy-shop`: it reads the code, writes `tests/test_coupon_bug.py`, and edits `pricing.py`. The tests and the verdict are real.
-- **Real model**: any pi `models.json`, e.g. GPT. Add `powershell` (Windows) or `bash` so the agent can run the tests itself.
+- **Real model**: any pi `models.json`, e.g. GPT. On a system with Bash, enable `bash` so the agent can run the tests itself.
 - The original repo or folder is never modified. Clones and copies go to a temp folder (`fp-fix-*`), with `node_modules` and virtualenvs skipped.
 
 ### Model sources
 
-- **Demo (scripted model)**: needs no API key. `tests/helpers/fake-openai-server.ts` serves a fixed script (`ls`, `read`, `read`, `write`, then a summary) to the *real* pi engine. The run works on a fresh temp copy of `tests/fixtures/sample-repo`.
+- **Demo (scripted model)**: needs no API key. `tests/helpers/fake-openai-server.ts` serves a fixed script (`read`, `read`, `write`, then a summary) to the *real* pi engine. The run works on a fresh temp copy of `tests/fixtures/sample-repo`.
 - **Real model**: point at a pi `models.json` (the file the runner takes with `--models`). The console lists its providers and models but never sends API keys to the browser.
 
 ### Approval policies
 
 - **Ask for every tool**: every intercept waits for you. The runner is started with `--intercept-timeout-ms 900000`, so you have 15 minutes to answer.
-- **Auto-allow read-only**: `read`, `grep`, `find` and `ls` are allowed automatically; everything else asks you.
+- **Auto-allow read-only**: `read`, `search` are allowed automatically; everything else asks you.
 - **Allow everything**: no prompts. Use this only on a disposable working directory.
 
 ## Notes
 
 - The server binds to `127.0.0.1` only. Non-GET requests must be same-origin JSON.
-- `grep` and `find` need `rg` / `fd` on `PATH`. The runner sets `PI_OFFLINE=1`, so pi will not download them.
+- `search` is provided by the runner. Install GNU grep for live searches.
 - The console is a standalone add-on. It does not change any package under `packages/`.

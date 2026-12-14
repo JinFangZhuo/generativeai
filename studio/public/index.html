@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ForgePilot · Debugging workspace</title>
+  <link rel="icon" href="data:," />
+  <script>
+    if (location.pathname === "/console") document.write('<link rel="stylesheet" href="/styles.css">');
+  </script>
+  <link rel="stylesheet" href="studio.css" />
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="./workbench.html"
+          ><svg viewBox="0 0 36 36"><path d="M3 9 31 3 27 11 11 15 8 21 24 17 20 25 4 29 1 35 1 14Z" /></svg
+          >ForgePilot</a
+        >
+        <nav>
+          <a href="./workbench.html">← &nbsp; Tickets</a>
+          <a href="./lab.html"
+            ><svg viewBox="0 0 24 24"><path d="M8 3h8M10 3v7L4 20h16l-6-10V3M8 14h8" /></svg>Repair lab</a
+          >
+          <a href="./index.html" id="home"
+            ><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg
+            >SymPy explorer</a
+          >
+          <a href="console#/traces" data-nav="traces"
+            ><svg viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-7h5" /></svg>Eval traces</a
+          >
+          <small>Workspace</small>
+          <a href="console#/fix" data-nav="fix"
+            ><svg viewBox="0 0 24 24">
+              <path d="M14 6a5 5 0 0 0-6 6L2 18l4 4 6-6a6 6 0 0 0 7-7l-4 4-4-4z" /></svg
+            >Fix a bug</a
+          >
+          <a href="console#/new" data-nav="new"
+            ><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>New run</a
+          >
+          <a href="console#/runs" data-nav="runs"
+            ><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2" /></svg>Runs<span
+              class="badge"
+              id="pending-badge"
+              hidden
+            ></span
+          ></a>
+        </nav>
+        <div class="sidebar-foot" id="repo-info">Local workspace</div>
+      </aside>
+      <main id="view"></main>
+    </div>
+    <div id="toast" class="toast" hidden></div>
+    <script src="results.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>
