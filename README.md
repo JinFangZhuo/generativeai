@@ -4,7 +4,7 @@
 
 ForgePilot takes a bug report through code review, supervised repair and regression testing. A reviewer can inspect the agent's proposed edits, reject a change, and check that a new test actually catches the bug before exporting a patch.
 
-[Watch the English demo (4 min 58 s)](demo/ForgePilot_MyVoice_EN.mp4) · [Transcript](demo/Script_EN.txt) · [Captions](demo/ForgePilot_Slow_EN.srt) · [Review guide](docs/REVIEW.md) · [SWE-bench results](results/swebench/) · [Experiments](docs/REPRODUCING.md) · [Analysis notebook](results/analysis.ipynb)
+[Watch the English demo (3 min 58 s)](demo/ForgePilot_MyVoice_EN.mp4) · [Transcript](demo/Script_EN.txt) · [Captions](demo/ForgePilot_Slow_EN.srt) · [Review guide](docs/REVIEW.md) · [SWE-bench results](results/swebench/) · [Experiments](docs/REPRODUCING.md) · [Analysis notebook](results/analysis.ipynb)
 
 ![The workbench pauses for approval of a new coupon regression test after all six original tests pass.](demo/workbench.png)
 

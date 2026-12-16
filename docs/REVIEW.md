@@ -2,17 +2,19 @@
 
 [Installation and walkthrough](../README.md) · [Methods and results](REPRODUCING.md) · [English video](../demo/ForgePilot_MyVoice_EN.mp4)
 
-## Five-minute walkthrough
+## Demo walkthrough
+
+The 3 min 58 s Chrome recording uses Playwright to operate the workbench. The coupon repair runs with a scripted agent and real Python tests. The SymPy explorer shows a saved SWE-bench case. The timestamps below match the English video at normal playback speed.
 
 | Video time | Try it yourself | Expected observation |
 |---|---|---|
-| 0:10 | Create a high-priority coupon repair ticket | The ticket describes a $15 overcharge. |
-| 0:41 | Search for `apply_discount` in Code and pin its caller and definition | The notebook preserves file, line and text. Fold and restore either reference. |
-| 1:48 | Start a repair and inspect the baseline | All six old tests pass even with the defect. |
-| 2:15 | Approve the new tests, then inspect the edit | The engine waits for a second decision. Try blocking it on another run. |
-| 2:47 | Open Tests and Changes | Two tests turn from red to green. Inspect the new test file and one-line calculation change. |
-| 3:16 | Open the stale pricing reference, refresh it and save a draft | The draft is gated on passing checks and current references. Download both files. |
-| 4:10 | Look up SymPy, select size six and switch to the patched result | The error becomes zero. Filter the 111 tests by `determinant` and inspect the diff. |
+| 0:08 | Create a high-priority coupon repair ticket | The ticket describes a $15 overcharge. |
+| 0:33 | Search for `apply_discount` in Code and pin its caller and definition | The notebook preserves file, line and text. Fold and restore either reference. |
+| 1:26 | Start a repair and inspect the baseline | All six old tests pass even with the defect. |
+| 1:48 | Review the proposed tests, approve them and inspect the edit | The engine waits for a second decision. Try blocking it on another run. |
+| 2:13 | Open Tests and Changes | Two tests turn from red to green. Inspect the new test file and one-line calculation change. |
+| 2:36 | Open the stale pricing reference, refresh it and save a draft | The draft requires passing checks and current references. Download both files. |
+| 3:20 | Look up SymPy, select size six and switch to the patched result | The error becomes zero. Filter the 111 tests by `determinant` and inspect the diff. |
 
 **Other paths.** Use **New agent run** to ask a code question with a configured provider. **Code review · my files** supports local source inspection and review notes. **Eval traces** exposes captured model runs. The agent's scripted example, the historical traces and provider-backed runs are labeled separately. The local notebook's fold control changes the display. The cost study evaluates a separate context policy offline.
 
@@ -86,7 +88,7 @@ pnpm test:browser
 | Analysis scripts and notebook | [Notebook](../results/analysis.ipynb) and [scripts](../scripts/offline-compaction/) | Run every cell to recalculate estimates and uncertainty. |
 | Installation | [Installation commands](../README.md#run-the-workbench) | Clone the repository, install the locked dependencies and build. |
 | Environment | [Version matrix](#environment) | Choose the dependencies for each check. |
-| Usage and examples | [Walkthrough](#five-minute-walkthrough) and [sample review](../results/checkout/FP-104.md) | Follow the recording or inspect the saved ticket and patch side by side. |
+| Usage and examples | [Walkthrough](#demo-walkthrough) and [sample review](../results/checkout/FP-104.md) | Follow the recording or inspect the saved ticket and patch side by side. |
 | Troubleshooting | [Common problems](#troubleshooting) | Match symptoms to a diagnostic and recovery step. |
 
 ## Troubleshooting

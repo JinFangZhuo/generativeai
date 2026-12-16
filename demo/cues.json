@@ -1,1 +1,347 @@
-{"cues": [{"key": "title", "caption": "Welcome to ForgePilot.", "start": 0.0, "speak": 1.0833333333333333, "stop": 3.6235833333333334, "end": 3.9583333333333335, "to": 4.041666666666667}, {"key": "title2", "caption": "Our team members are Jieming Chen\nand Fangzhuo Jin.", "start": 4.041666666666667, "speak": 5.125, "stop": 9.787916666666668, "end": 10.125, "to": 10.208333333333334}, {"key": "inbox", "caption": "Here’s our ticket queue.\nLet’s pick up a new checkout issue.", "start": 10.208333333333334, "speak": 11.291666666666666, "stop": 16.686083333333332, "end": 17.291666666666668, "to": 17.375}, {"key": "create", "caption": "I’ll load the coupon report,\nset its priority to high, and create the ticket.", "start": 17.375, "speak": 18.458333333333332, "stop": 25.4015, "end": 26.0, "to": 26.083333333333332}, {"key": "issue", "caption": "The customer used a ten percent coupon\non a two hundred fifty dollar order.", "start": 26.083333333333332, "speak": 27.166666666666668, "stop": 34.35041666666667, "end": 34.708333333333336, "to": 34.791666666666664}, {"key": "impact", "caption": "They paid fifteen dollars too much.\nLet’s find out why.", "start": 34.791666666666664, "speak": 35.875, "stop": 41.01045833333333, "end": 41.375, "to": 41.458333333333336}, {"key": "find", "caption": "I’ll search the checkout code for the function\nthat applies the discount.", "start": 41.458333333333336, "speak": 42.541666666666664, "stop": 48.681916666666666, "end": 49.041666666666664, "to": 49.125}, {"key": "caller", "caption": "Here’s the call in the cart.\nThe discount runs before tax.", "start": 49.125, "speak": 50.208333333333336, "stop": 55.816833333333335, "end": 56.208333333333336, "to": 56.291666666666664}, {"key": "pin", "caption": "I’ll pin this line so we can refer to it later.", "start": 56.291666666666664, "speak": 57.375, "stop": 62.763333333333335, "end": 63.375, "to": 63.458333333333336}, {"key": "source", "caption": "Now open the function itself.\nIt subtracts ten dollars instead of ten percent.", "start": 63.458333333333336, "speak": 64.54166666666667, "stop": 71.21466666666667, "end": 71.58333333333333, "to": 71.66666666666667}, {"key": "pin2", "caption": "Let’s save the calculation next to the call site.", "start": 71.66666666666667, "speak": 72.75, "stop": 77.17266666666667, "end": 77.70833333333333, "to": 77.79166666666667}, {"key": "notes", "caption": "Both snippets are now in the ticket notebook.", "start": 77.79166666666667, "speak": 78.875, "stop": 82.80416666666666, "end": 83.29166666666667, "to": 83.375}, {"key": "fold", "caption": "I can collapse the code into references\nto make room for my notes.", "start": 83.375, "speak": 84.45833333333333, "stop": 90.8395, "end": 91.45833333333333, "to": 91.54166666666667}, {"key": "restore", "caption": "If I need the original line again,\nI can bring it back with one click.", "start": 91.54166666666667, "speak": 92.625, "stop": 99.99220833333334, "end": 100.66666666666667, "to": 100.75}, {"key": "note", "caption": "I’ll leave a note for the reviewer\nabout the order of operations.", "start": 100.75, "speak": 101.83333333333333, "stop": 107.71916666666667, "end": 108.33333333333333, "to": 108.41666666666667}, {"key": "start", "caption": "Let’s start a repair on a separate copy.\nThis example uses a scripted agent.", "start": 108.41666666666667, "speak": 109.5, "stop": 116.56154166666667, "end": 117.04166666666667, "to": 117.125}, {"key": "baseline", "caption": "All six existing tests pass,\neven though the discount is wrong.", "start": 117.125, "speak": 118.20833333333333, "stop": 123.78591666666667, "end": 124.20833333333333, "to": 124.29166666666667}, {"key": "reads", "caption": "The agent can read the files on its own.\nIt stops here because it wants to write a file.", "start": 124.29166666666667, "speak": 125.375, "stop": 134.70691666666667, "end": 135.5, "to": 135.58333333333334}, {"key": "proposal", "caption": "The proposed tests check the discount itself\nand the final price after tax.", "start": 135.58333333333334, "speak": 136.66666666666666, "stop": 143.13066666666666, "end": 143.66666666666666, "to": 143.75}, {"key": "approveTest", "caption": "I’ll approve the tests first.\nThe pricing change needs its own approval.", "start": 143.75, "speak": 144.83333333333334, "stop": 150.94725, "end": 151.33333333333334, "to": 151.41666666666666}, {"key": "edit", "caption": "Here’s the exact line that would change.\nThe new version scales the price by the percentage.", "start": 151.41666666666666, "speak": 152.5, "stop": 160.577125, "end": 161.08333333333334, "to": 161.16666666666666}, {"key": "approveEdit", "caption": "I’ll approve that edit and let the tests run.", "start": 161.16666666666666, "speak": 162.25, "stop": 166.66345833333332, "end": 167.20833333333334, "to": 167.29166666666666}, {"key": "verify", "caption": "The two new tests fail on the original code\nand pass on the updated copy.", "start": 167.29166666666666, "speak": 168.375, "stop": 175.68804166666666, "end": 176.41666666666666, "to": 176.5}, {"key": "all", "caption": "I’ll check the rest of the suite too.\nAll eight tests pass.", "start": 176.5, "speak": 177.58333333333334, "stop": 183.46970833333333, "end": 184.08333333333334, "to": 184.16666666666666}, {"key": "files", "caption": "The patch touches two files.\nHere’s the new test file,", "start": 184.16666666666666, "speak": 185.25, "stop": 190.20879166666666, "end": 190.70833333333334, "to": 190.79166666666666}, {"key": "diff", "caption": "and here’s the one-line change to pricing.", "start": 190.79166666666666, "speak": 191.875, "stop": 195.47841666666667, "end": 195.83333333333334, "to": 195.91666666666666}, {"key": "stale", "caption": "One of my saved snippets is now out of date.\nLet’s open it before we hand this off.", "start": 195.91666666666666, "speak": 197.0, "stop": 205.83954166666666, "end": 206.58333333333334, "to": 206.66666666666666}, {"key": "fresh", "caption": "The notebook shows the old and new lines.\nI’ll refresh the reference to keep the new one.", "start": 206.66666666666666, "speak": 207.75, "stop": 216.09095833333333, "end": 216.83333333333334, "to": 216.91666666666666}, {"key": "draft", "caption": "Now I can prepare a pull request draft\nfrom the ticket and the verified changes.", "start": 216.91666666666666, "speak": 218.0, "stop": 225.33866666666665, "end": 226.04166666666666, "to": 226.125}, {"key": "summary", "caption": "I’ll add a short summary for the reviewer\nand save the draft.", "start": 226.125, "speak": 227.20833333333334, "stop": 233.11083333333335, "end": 233.70833333333334, "to": 233.79166666666666}, {"key": "download", "caption": "I can download the draft and the patch.\nNothing gets pushed to the remote repository.", "start": 233.79166666666666, "speak": 234.875, "stop": 242.230625, "end": 242.91666666666666, "to": 243.0}, {"key": "back", "caption": "Back in the queue, the checkout ticket\nis ready for review.", "start": 243.0, "speak": 244.08333333333334, "stop": 249.48091666666667, "end": 250.08333333333334, "to": 250.16666666666666}, {"key": "filter", "caption": "Let’s switch repositories and find\na saved ticket from SymPy.", "start": 250.16666666666666, "speak": 251.25, "stop": 256.34866666666665, "end": 256.7083333333333, "to": 256.7916666666667}, {"key": "matrix", "caption": "This one has a matrix explorer.\nAt size six, the original code throws an error.", "start": 256.7916666666667, "speak": 257.875, "stop": 265.48533333333336, "end": 265.9166666666667, "to": 266.0}, {"key": "fixed", "caption": "Switch to the patched version,\nand the same input returns zero.", "start": 266.0, "speak": 267.0833333333333, "stop": 272.6185, "end": 273.0833333333333, "to": 273.1666666666667}, {"key": "searchTest", "caption": "I’ll filter the tests by name\nto find the one that caught this bug.", "start": 273.1666666666667, "speak": 274.25, "stop": 281.11566666666664, "end": 281.7916666666667, "to": 281.875}, {"key": "seeCode", "caption": "The diff shows exactly where the function\nnow returns the simplified value.", "start": 281.875, "speak": 282.9583333333333, "stop": 288.953, "end": 289.4583333333333, "to": 289.5416666666667}, {"key": "finish", "caption": "I’ll leave the patch and the test record\nhere for the next reviewer.", "start": 289.5416666666667, "speak": 290.625, "stop": 297.0174583333333, "end": 297.625, "to": 297.7083333333333}], "duration": 297.7083333333333}
+{
+  "cues": [
+    {
+      "key": "title",
+      "caption": "Welcome to ForgePilot.",
+      "start": 0,
+      "speak": 0.872,
+      "stop": 2.6731,
+      "end": 3.166667,
+      "to": 3.233333
+    },
+    {
+      "key": "title2",
+      "caption": "Our team members are Jieming Chen\nand Fangzhuo Jin.",
+      "start": 3.233333,
+      "speak": 4.105333,
+      "stop": 6.985383,
+      "end": 8.1,
+      "to": 8.166667
+    },
+    {
+      "key": "inbox",
+      "caption": "Here’s our ticket queue.\nLet’s pick up a new checkout issue.",
+      "start": 8.166667,
+      "speak": 9.038667,
+      "stop": 12.469067,
+      "end": 13.833333,
+      "to": 13.9
+    },
+    {
+      "key": "create",
+      "caption": "I’ll load the coupon report,\nset its priority to high, and create the ticket.",
+      "start": 13.9,
+      "speak": 14.772,
+      "stop": 20.08415,
+      "end": 20.8,
+      "to": 20.866667
+    },
+    {
+      "key": "issue",
+      "caption": "The customer used a ten percent coupon\non a two hundred fifty dollar order.",
+      "start": 20.866667,
+      "speak": 21.738667,
+      "stop": 26.407417,
+      "end": 27.766667,
+      "to": 27.833333
+    },
+    {
+      "key": "impact",
+      "caption": "They paid fifteen dollars too much.\nLet’s find out why.",
+      "start": 27.833333,
+      "speak": 28.705333,
+      "stop": 32.243883,
+      "end": 33.1,
+      "to": 33.166667
+    },
+    {
+      "key": "find",
+      "caption": "I’ll search the checkout code for the function\nthat applies the discount.",
+      "start": 33.166667,
+      "speak": 34.038667,
+      "stop": 38.731467,
+      "end": 39.233333,
+      "to": 39.3
+    },
+    {
+      "key": "caller",
+      "caption": "Here’s the call in the cart.\nThe discount runs before tax.",
+      "start": 39.3,
+      "speak": 40.172,
+      "stop": 43.5733,
+      "end": 44.966667,
+      "to": 45.033333
+    },
+    {
+      "key": "pin",
+      "caption": "I’ll pin this line so we can refer to it later.",
+      "start": 45.033333,
+      "speak": 45.905333,
+      "stop": 48.588283,
+      "end": 50.7,
+      "to": 50.766667
+    },
+    {
+      "key": "source",
+      "caption": "Now open the function itself.\nIt subtracts ten dollars instead of ten percent.",
+      "start": 50.766667,
+      "speak": 51.434017,
+      "stop": 56.946667,
+      "end": 57.266667,
+      "to": 57.333333
+    },
+    {
+      "key": "pin2",
+      "caption": "Let’s save the calculation next to the call site.",
+      "start": 57.333333,
+      "speak": 58.205333,
+      "stop": 61.070683,
+      "end": 62.166667,
+      "to": 62.233333
+    },
+    {
+      "key": "notes",
+      "caption": "Both snippets are now in the ticket notebook.",
+      "start": 62.233333,
+      "speak": 63.105333,
+      "stop": 66.144183,
+      "end": 66.633333,
+      "to": 66.7
+    },
+    {
+      "key": "fold",
+      "caption": "I can collapse the code into references\nto make room for my notes.",
+      "start": 66.7,
+      "speak": 67.572,
+      "stop": 72.23275,
+      "end": 73.166667,
+      "to": 73.233333
+    },
+    {
+      "key": "restore",
+      "caption": "If I need the original line again,\nI can bring it back with one click.",
+      "start": 73.233333,
+      "speak": 74.105333,
+      "stop": 77.858933,
+      "end": 80.533333,
+      "to": 80.6
+    },
+    {
+      "key": "note",
+      "caption": "I’ll leave a note for the reviewer\nabout the order of operations.",
+      "start": 80.6,
+      "speak": 81.472,
+      "stop": 84.77485,
+      "end": 86.666667,
+      "to": 86.733333
+    },
+    {
+      "key": "start",
+      "caption": "Let’s start a repair on a separate copy.\nThis example uses a scripted agent.",
+      "start": 86.733333,
+      "speak": 87.605333,
+      "stop": 93.116433,
+      "end": 93.633333,
+      "to": 93.7
+    },
+    {
+      "key": "baseline",
+      "caption": "All six existing tests pass,\neven though the discount is wrong.",
+      "start": 93.7,
+      "speak": 94.572,
+      "stop": 98.0019,
+      "end": 99.366667,
+      "to": 99.433333
+    },
+    {
+      "key": "reads",
+      "caption": "The agent can read the files on its own.\nIt stops here because it wants to write a file.",
+      "start": 99.433333,
+      "speak": 100.305333,
+      "stop": 104.858783,
+      "end": 108.4,
+      "to": 108.466667
+    },
+    {
+      "key": "proposal",
+      "caption": "The proposed tests check the discount itself\nand the final price after tax.",
+      "start": 108.466667,
+      "speak": 109.338667,
+      "stop": 114.243317,
+      "end": 114.933333,
+      "to": 115
+    },
+    {
+      "key": "approveTest",
+      "caption": "I’ll approve the tests first.\nThe pricing change needs its own approval.",
+      "start": 115,
+      "speak": 115.872,
+      "stop": 120.57975,
+      "end": 121.066667,
+      "to": 121.133333
+    },
+    {
+      "key": "edit",
+      "caption": "Here’s the exact line that would change.\nThe new version scales the price by the percentage.",
+      "start": 121.133333,
+      "speak": 122.005333,
+      "stop": 127.022583,
+      "end": 128.866667,
+      "to": 128.933333
+    },
+    {
+      "key": "approveEdit",
+      "caption": "I’ll approve that edit and let the tests run.",
+      "start": 128.933333,
+      "speak": 129.805333,
+      "stop": 132.936783,
+      "end": 133.766667,
+      "to": 133.833333
+    },
+    {
+      "key": "verify",
+      "caption": "The two new tests fail on the original code\nand pass on the updated copy.",
+      "start": 133.833333,
+      "speak": 134.705333,
+      "stop": 139.404883,
+      "end": 141.133333,
+      "to": 141.2
+    },
+    {
+      "key": "all",
+      "caption": "I’ll check the rest of the suite too.\nAll eight tests pass.",
+      "start": 141.2,
+      "speak": 142.072,
+      "stop": 145.8794,
+      "end": 147.266667,
+      "to": 147.333333
+    },
+    {
+      "key": "files",
+      "caption": "The patch touches two files.\nHere’s the new test file,",
+      "start": 147.333333,
+      "speak": 148.205333,
+      "stop": 151.363433,
+      "end": 152.566667,
+      "to": 152.633333
+    },
+    {
+      "key": "diff",
+      "caption": "and here’s the one-line change to pricing.",
+      "start": 152.633333,
+      "speak": 153.505333,
+      "stop": 155.910483,
+      "end": 156.666667,
+      "to": 156.733333
+    },
+    {
+      "key": "stale",
+      "caption": "One of my saved snippets is now out of date.\nLet’s open it before we hand this off.",
+      "start": 156.733333,
+      "speak": 157.605333,
+      "stop": 162.958183,
+      "end": 165.266667,
+      "to": 165.333333
+    },
+    {
+      "key": "fresh",
+      "caption": "The notebook shows the old and new lines.\nI’ll refresh the reference to keep the new one.",
+      "start": 165.333333,
+      "speak": 166.205333,
+      "stop": 171.582483,
+      "end": 173.466667,
+      "to": 173.533333
+    },
+    {
+      "key": "draft",
+      "caption": "Now I can prepare a pull request draft\nfrom the ticket and the verified changes.",
+      "start": 173.533333,
+      "speak": 174.405333,
+      "stop": 179.770883,
+      "end": 180.833333,
+      "to": 180.9
+    },
+    {
+      "key": "summary",
+      "caption": "I’ll add a short summary for the reviewer\nand save the draft.",
+      "start": 180.9,
+      "speak": 181.772,
+      "stop": 185.25115,
+      "end": 186.966667,
+      "to": 187.033333
+    },
+    {
+      "key": "download",
+      "caption": "I can download the draft and the patch.\nNothing gets pushed to the remote repository.",
+      "start": 187.033333,
+      "speak": 187.905333,
+      "stop": 193.194783,
+      "end": 194.333333,
+      "to": 194.4
+    },
+    {
+      "key": "back",
+      "caption": "Back in the queue, the checkout ticket\nis ready for review.",
+      "start": 194.4,
+      "speak": 195.272,
+      "stop": 198.75965,
+      "end": 200.066667,
+      "to": 200.133333
+    },
+    {
+      "key": "filter",
+      "caption": "Let’s switch repositories and find\na saved ticket from SymPy.",
+      "start": 200.133333,
+      "speak": 201.005333,
+      "stop": 204.929233,
+      "end": 205.366667,
+      "to": 205.433333
+    },
+    {
+      "key": "matrix",
+      "caption": "This one has a matrix explorer.\nAt size six, the original code throws an error.",
+      "start": 205.433333,
+      "speak": 206.305333,
+      "stop": 211.583233,
+      "end": 212.733333,
+      "to": 212.8
+    },
+    {
+      "key": "fixed",
+      "caption": "Switch to the patched version,\nand the same input returns zero.",
+      "start": 212.8,
+      "speak": 213.672,
+      "stop": 216.986,
+      "end": 218.466667,
+      "to": 218.533333
+    },
+    {
+      "key": "searchTest",
+      "caption": "I’ll filter the tests by name\nto find the one that caught this bug.",
+      "start": 218.533333,
+      "speak": 219.405333,
+      "stop": 223.106883,
+      "end": 225.433333,
+      "to": 225.5
+    },
+    {
+      "key": "seeCode",
+      "caption": "The diff shows exactly where the function\nnow returns the simplified value.",
+      "start": 225.5,
+      "speak": 226.166067,
+      "stop": 231.246667,
+      "end": 231.566667,
+      "to": 231.633333
+    },
+    {
+      "key": "finish",
+      "caption": "I’ll leave the patch and the test record\nhere for the next reviewer.",
+      "start": 231.633333,
+      "speak": 232.505333,
+      "stop": 236.374433,
+      "end": 238.1,
+      "to": 238.166667
+    }
+  ],
+  "duration": 238.166667
+}

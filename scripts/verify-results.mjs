@@ -70,10 +70,20 @@ assert.equal(fixed.diff, ticket.run.diff);
 assert.equal(Object.values(ticket.run.after).filter((s) => s === "pass").length, 8);
 const { cues, duration } = load("demo/cues.json");
 const subtitles = read("demo/ForgePilot_Slow_EN.srt").trim().split(/\n\n+/);
+const transcript = read("demo/Script_EN.txt").split("\n").filter((line) => /^\d\d:/.test(line));
+const timestamp = (seconds) => new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23).replace(".", ",");
+assert.ok(duration > 0 && duration <= 240, "The course demo must fit within four minutes");
 assert.equal(cues.length, 38);
 assert.equal(cues.length, subtitles.length);
+assert.equal(cues.length, transcript.length);
 for (const [i, cue] of cues.entries()) {
-  assert.equal(subtitles[i].split("\n").slice(2).join("\n"), cue.caption);
+  const [index, times, ...lines] = subtitles[i].split("\n");
+  assert.equal(index, String(i + 1));
+  assert.equal(times, timestamp(cue.start) + " --> " + timestamp(cue.end));
+  assert.equal(lines.join("\n"), cue.caption);
+  const spoken = timestamp(Math.round(cue.speak * 10) / 10).slice(3, 10).replace(",", ".");
+  assert.equal(transcript[i].trimEnd(), spoken + "   " + cue.caption.replaceAll("\n", " "));
+  assert.ok(cue.start <= cue.speak && cue.speak < cue.stop && cue.stop <= cue.end);
   assert.ok(cue.start < cue.end && cue.end <= (cues[i + 1]?.start ?? duration));
 }
 assert.ok(statSync("demo/ForgePilot_MyVoice_EN.mp4").size > 1_000_000);
